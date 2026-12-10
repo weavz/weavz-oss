@@ -1,0 +1,3 @@
+ALTER TABLE "mcp_server_tools" DROP CONSTRAINT "mcp_server_tools_source_workspace_integration_id_workspace_integrations_id_fk";
+--> statement-breakpoint
+ALTER TABLE "mcp_server_tools" ADD CONSTRAINT "mcp_server_tools_source_workspace_integration_id_workspace_integrations_id_fk" FOREIGN KEY ("source_workspace_integration_id") REFERENCES "public"."workspace_integrations"("id") ON DELETE cascade ON UPDATE no action;

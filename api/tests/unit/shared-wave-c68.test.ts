@@ -1,0 +1,9 @@
+import { afterEach, expect, it, vi } from 'vitest'
+import { leadboxer } from '../../../packages/core/src/integrations/leadboxer'
+const auth = { type: 'SECRET_TEXT', secret_text: 'private-key' }
+const run = (action: string, propsValue: object, connection: unknown = auth) => leadboxer.getAction(action)!.run({ auth: connection, propsValue } as never)
+const input = { dataset_id: 'dataset1', type: 'use_id', value: 'lead1' }
+afterEach(() => vi.unstubAllGlobals())
+it('accepts only the documented 204 exclusion result', async () => { const f = vi.fn().mockResolvedValueOnce(new Response(null, { status: 204 })).mockResolvedValueOnce(new Response('{}')); vi.stubGlobal('fetch', f); expect(await run('hide_lead', input)).toEqual({ success: true }); await expect(run('hide_lead', input)).rejects.toThrow('check provider state'); expect(f.mock.calls[0][1]).toMatchObject({ method: 'POST', redirect: 'manual', headers: expect.objectContaining({ 'x-api-key': 'private-key' }) }) })
+it('classifies network and redirect write outcomes as uncertain without leaking details', async () => { const f = vi.fn().mockRejectedValueOnce(new Error('private-key')).mockResolvedValueOnce(new Response(null, { status: 302, headers: { Location: 'https://evil.invalid' } })); vi.stubGlobal('fetch', f); await expect(run('hide_lead', input)).rejects.toThrow('outcome unknown'); await expect(run('hide_lead', input)).rejects.toThrow('Check provider state'); expect(f).toHaveBeenCalledTimes(2) })
+it('redacts echoed keys and rejects invalid connection before network', async () => { const f = vi.fn().mockResolvedValue(new Response('{"data":"private-key"}')); vi.stubGlobal('fetch', f); await expect(run('list_exclusions', { dataset_id: 'd1' }, null)).rejects.toThrow(); expect(f).not.toHaveBeenCalled(); expect(await run('list_exclusions', { dataset_id: 'd1' })).toEqual({ data: '[redacted]' }) })

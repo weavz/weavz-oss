@@ -1,0 +1,19 @@
+import {createAction,createPiece,PieceAuth,Property} from '@activepieces/pieces-framework'
+import {PieceCategory} from '@activepieces/shared'
+import {secretTextValue} from '../auth-helpers'
+const auth=PieceAuth.SecretText({displayName:'API Key',required:true})
+const ideaId=Property.ShortText({displayName:'Idea ID',required:true})
+const numericId=(v:string)=>{if(!/^[1-9]\d{0,14}$/.test(v))throw new Error('Valid numeric idea ID required.');return v}
+async function request(authValue:unknown,path:string,method:'GET'|'DELETE'){const key=secretTextValue(authValue);let r:Response;try{r=await fetch(`https://api.stormboard.com/${path}`,{method,redirect:'manual',headers:{'X-API-Key':key,Accept:'application/json'}})}catch{throw new Error(method==='DELETE'?'Deletion outcome unknown; check Stormboard before retrying.':'Stormboard request failed.')}if(!r.ok)throw new Error(`Stormboard request failed (${r.status}).${method==='DELETE'?' Check Stormboard before retrying.':''}`);let result:unknown;try{result=await r.json()}catch{throw new Error(method==='DELETE'?'Deletion outcome unknown; check Stormboard before retrying.':'Unexpected Stormboard response.')}if(!result||typeof result!=='object'||Array.isArray(result))throw new Error(method==='DELETE'?'Deletion outcome unknown; check Stormboard before retrying.':'Unexpected Stormboard response.');return {data:result as Record<string,unknown>,key}}
+const list=createAction({name:'list_storms',displayName:'List Storms',description:'List the first page of boards with limited metadata.',requireAuth:true,props:{},async run(c){const r=await request(c.auth,'storms/list','GET');if(!Array.isArray(r.data.storms))throw new Error('Unexpected Stormboard response.');return {storms:r.data.storms.slice(0,50).map((v:unknown)=>{if(!v||typeof v!=='object')throw new Error('Unexpected Stormboard response.');const x=v as Record<string,unknown>;if(typeof x.id!=='number'||!Number.isSafeInteger(x.id)||x.id<1)throw new Error('Unexpected Stormboard response.');return {id:x.id,...(typeof x.title==='string'?{title:x.title.split(r.key).join('[redacted]')}:{}),...(typeof x.closed==='boolean'?{closed:x.closed}:{})}}),...(typeof r.data.hasmore==='boolean'?{has_more:r.data.hasmore}:{})}}})
+const get=createAction({name:'get_text_idea',displayName:'Get Text Idea',description:'Get the text of a text or title idea; board data may be sensitive.',requireAuth:true,props:{idea_id:ideaId},async run(c){const r=await request(c.auth,`ideas/${numericId(c.propsValue.idea_id)}`,'GET');const x=r.data.idea as {id?:unknown;type?:unknown;data?:{text?:unknown}}|undefined;if(!x||!['text','title'].includes(String(x.type))||typeof x.data?.text!=='string')throw new Error('Idea is not a supported text or title.');return {type:x.type,text:x.data.text.split(r.key).join('[redacted]')}}})
+const remove=createAction({name:'delete_idea',displayName:'Delete Idea',description:'Delete an idea. Check the board before retrying an uncertain request.',requireAuth:true,props:{idea_id:ideaId},async run(c){
+  const id=numericId(c.propsValue.idea_id), key=secretTextValue(c.auth)
+  const unknown={status:'unknown',message:'The idea may have been deleted. Check Stormboard before retrying.'}
+  let r:Response
+  try{r=await fetch(`https://api.stormboard.com/ideas/${id}`,{method:'DELETE',redirect:'manual',headers:{'X-API-Key':key,Accept:'application/json'}})}catch{return unknown}
+  if(r.status>=500)return unknown
+  if(!r.ok)throw new Error(`Stormboard request failed (${r.status}).`)
+  try{const data=await r.json() as {id?:unknown;message?:unknown};return String(data?.id)===id&&data?.message==='idea deleted'?{deleted:true}:unknown}catch{return unknown}
+}})
+export const stormboard=createPiece({displayName:'Stormboard',description:'Review boards and manage ideas.',logoUrl:'https://weavz.io/integrations/stormboard.svg',authors:[],categories:[PieceCategory.PRODUCTIVITY],auth,actions:[list,get,remove],triggers:[]})

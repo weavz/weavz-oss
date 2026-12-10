@@ -1,0 +1,8 @@
+import { createAction, createPiece, PieceAuth, Property } from '@activepieces/pieces-framework'
+import { PieceCategory } from '@activepieces/shared'
+import { secretTextValue } from '../auth-helpers'
+async function request(auth: unknown, path: string, ip: string) { if (!ip.trim() || ip.length > 253) throw new Error('Provide an IP address or domain.'); const q = new URLSearchParams({ apiKey: secretTextValue(auth), ip }); let r: Response; try { r = await fetch(`https://api.ipgeolocation.io/v3/${path}?${q}`, { redirect: 'manual', headers: { Accept: 'application/json' } }) } catch { throw new Error('IPGeolocation request failed to connect.') }; if (!r.ok) throw new Error(`IPGeolocation request failed (${r.status}).`); return r.json() }
+const ip = Property.ShortText({ displayName: 'IP Address or Domain', required: true })
+const lookup = createAction({ name: 'lookup_ip', displayName: 'Look Up IP', description: 'Look up IP or domain location; consumes provider credits.', requireAuth: true, props: { ip }, async run(c) { return request(c.auth, 'ipgeo', c.propsValue.ip) } })
+const timezone = createAction({ name: 'get_timezone', displayName: 'Get Time Zone', description: 'Get time zone by IP address; consumes provider credits.', requireAuth: true, props: { ip }, async run(c) { return request(c.auth, 'timezone', c.propsValue.ip) } })
+export const ipgeolocationIo = createPiece({ displayName: 'IPGeolocation.io', description: 'Look up IP geolocation and time zones.', logoUrl: 'https://weavz.io/integrations/ipgeolocation-io.svg', authors: [], categories: [PieceCategory.DEVELOPER_TOOLS], auth: PieceAuth.SecretText({ displayName: 'API Key', required: true }), actions: [lookup, timezone], triggers: [] })

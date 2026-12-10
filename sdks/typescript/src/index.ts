@@ -1,0 +1,43 @@
+export {
+  WeavzClient,
+  openConnectPopup,
+  type ActionExecuteResult,
+  type ActionExecutionResult,
+  type ExecuteActionOptions,
+  type ResolvePropertyOptions,
+  type ResolveActionPropertyOptions,
+  type ListOptions,
+  type WaitOptions,
+  type IntegrationSummary,
+  type ConnectionType,
+  type ConnectionScope,
+  type ConnectionStrategy,
+  type McpAuthMode,
+  type McpEndUserAccess,
+  type McpMode,
+  type McpServerSettings,
+  type McpCodeExecutionInput,
+  type McpAccessTokenResponse,
+  type McpWorkspaceAccessTokenResponse,
+  type WeavzClientOptions,
+  type WorkspaceIntegration,
+  type WorkspaceIntegrationSettings,
+  type AdvancedCodeWorkspaceSettings,
+  type AdvancedCodeSandboxPersistence,
+  type AdvancedCodeStorageMountScope,
+  type PersistenceWorkspaceSettings,
+  type PersistenceScope,
+  type ComputerSessionAccessRole,
+  type ComputerSessionAccessOptions,
+  type ComputerSessionAccess,
+  type ApprovalReviewAccess,
+  type ApprovalRequest,
+  type ApprovalPolicyUpdateInput,
+  type InputPartial,
+  type EndUser,
+} from './client'
+export { WeavzError } from './errors'
+export { SkillsResource, type Skill, type SkillMetadata, type SkillScope, type SkillLibraryOptions, type SkillResponse, type SkillListResponse, type SkillListOptions, type CreateSkillOptions, type UpdateSkillOptions, type DeleteSkillOptions } from './skills'
+export * from './adapters'
+export type * from './generated/index'
+export * from './integrations'

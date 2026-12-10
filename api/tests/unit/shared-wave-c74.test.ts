@@ -1,0 +1,10 @@
+import {afterEach,expect,it,vi} from 'vitest'
+import {fullenrich} from '../../../packages/core/src/integrations/fullenrich'
+const auth={type:'SECRET_TEXT',secret_text:'private-key'}
+const id='2db5ea61-1752-42cf-8ea1-ab1da060cd0a'
+const run=(action:string,propsValue:object)=>fullenrich.getAction(action)!.run({auth,propsValue} as never)
+afterEach(()=>vi.unstubAllGlobals())
+it('starts one work email enrichment with header auth',async()=>{const f=vi.fn().mockResolvedValue(new Response(JSON.stringify({enrichment_id:id})));vi.stubGlobal('fetch',f);expect(await run('enrich_work_email',{first_name:'A',last_name:'B',domain:'example.org'})).toEqual({enrichment_id:id,status:'processing_pending'});expect(f).toHaveBeenCalledWith('https://app.fullenrich.com/api/v2/contact/enrich/bulk',expect.objectContaining({method:'POST',redirect:'manual',headers:expect.objectContaining({Authorization:'Bearer private-key'}),body:JSON.stringify({name:'A B',data:[{first_name:'A',last_name:'B',domain:'example.org',enrich_fields:['contact.work_emails']}]})}))})
+it('gets results and redacts echoed API keys',async()=>{vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response('{"status":"FINISHED","debug":"private-key"}')));expect(await run('get_enrichment',{enrichment_id:id})).toEqual({status:'FINISHED',debug:'[redacted]'})})
+it('rejects invalid IDs before fetch and redirects safely',async()=>{const f=vi.fn().mockResolvedValue(new Response(null,{status:302,headers:{Location:'https://evil.invalid'}}));vi.stubGlobal('fetch',f);await expect(run('get_enrichment',{enrichment_id:'..'})).rejects.toThrow('UUID');expect(f).not.toHaveBeenCalled();await expect(run('enrich_work_email',{first_name:'A',last_name:'B',domain:'example.org'})).rejects.toThrow('FullEnrich request failed (302)');expect(f).toHaveBeenCalledTimes(1)})
+it('does not claim unconfirmed async creation',async()=>{vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response('{}')));expect(await run('enrich_work_email',{first_name:'A',last_name:'B',domain:'example.org'})).toEqual({status:'unknown',message:'The enrichment may have started and consumed credits. Check FullEnrich before retrying.'})})

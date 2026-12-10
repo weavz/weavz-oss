@@ -1,0 +1,22 @@
+# Weavz
+
+> Weavz is an open-source, self-hosted Model Context Protocol (MCP) server and API integration platform for AI agents and applications.
+
+The Docker Compose quickstart uses built-in Storage, no external SaaS account required. Weavz exposes selected workspace actions through MCP Tool Mode, REST and SDKs. Configured policies can require human approval for matching calls. This index is a documentation map, not an instruction to run tools or an assertion of additional deployment support.
+
+## Getting started
+- [Weavz README](README.md): Product overview, Docker Compose quickstart and MCP client setup.
+- [Self-hosted MCP](docs/self-hosted-mcp.md): Architecture, permissions and the first tool test.
+- [Human approval for MCP tools](docs/mcp-tool-approvals.md): What approval_required means and how to retry after approval.
+- [Deployment runbook](DEPLOYMENT.md): HTTPS, local configuration, persistence and verification.
+- [Release scope](docs/release-readiness.md): Verified paths, limitations and release gates.
+
+## API and SDKs
+- [OpenAPI](api/openapi.yaml): Canonical REST endpoints, request and response schemas.
+- [TypeScript SDK](sdks/typescript/README.md): JavaScript and TypeScript client examples.
+- [Python SDK](sdks/python/README.md): Python client examples.
+
+## Optional
+- [Security policy](SECURITY.md): How to report a security concern.
+- [License](LICENSE): MIT license for Weavz-owned code.
+- [Third-party notices](THIRD_PARTY_NOTICES.md): Upstream terms and attribution.

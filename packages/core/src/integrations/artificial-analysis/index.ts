@@ -1,0 +1,17 @@
+import { createAction, createPiece, PieceAuth, Property } from '@activepieces/pieces-framework'
+import { PieceCategory } from '@activepieces/shared'
+import { secretTextValue } from '../auth-helpers'
+async function request(auth: unknown, path: string, page?: number, body?: unknown) {
+  const url = new URL(`https://artificialanalysis.ai/api/v2${path}`)
+  if (page !== undefined) { if (!Number.isInteger(page) || page < 1) throw new Error('Page must be a positive integer.'); url.searchParams.set('page', String(page)) }
+  const res = await fetch(url, { method: body === undefined ? 'GET' : 'POST', headers: { 'x-api-key': secretTextValue(auth), Accept: 'application/json', ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) })
+  if (!res.ok) throw new Error(`Artificial Analysis API error (${res.status})`); const text = await res.text(); return text ? JSON.parse(text) : { success: true }
+}
+const page = () => Property.Number({ displayName: 'Page', description: 'One-based page.', required: false })
+const slug = () => Property.ShortText({ displayName: 'Model Slug', required: true })
+const listFree = createAction({ name: 'list_free_models', displayName: 'List Free Language Model Data', description: 'Get the free-tier model benchmark, pricing and performance data.', requireAuth: true, props: { page: page() }, async run(c) { return request(c.auth, '/language/models/free', c.propsValue.page) } })
+const list = createAction({ name: 'list_models', displayName: 'List Language Models', description: 'Get detailed language model data. Requires Pro or Commercial access.', requireAuth: true, props: { page: page() }, async run(c) { return request(c.auth, '/language/models', c.propsValue.page) } })
+const get = createAction({ name: 'get_model', displayName: 'Get Language Model', description: 'Get detailed data for one model. Requires Pro or Commercial access.', requireAuth: true, props: { slug: slug() }, async run(c) { return request(c.auth, `/language/models/${encodeURIComponent(c.propsValue.slug)}`) } })
+const providers = createAction({ name: 'list_providers', displayName: 'List Language Model Providers', description: 'List provider data. Requires Commercial access.', requireAuth: true, props: { page: page() }, async run(c) { return request(c.auth, '/language/providers', c.propsValue.page) } })
+const evaluate = createAction({ name: 'evaluate_code', displayName: 'Evaluate CritPt Submissions', description: 'Submit code for CritPt evaluation. Requires provider approval and has a daily limit.', requireAuth: true, props: { submissions: Property.Array({ displayName: 'Submissions', description: 'Objects with problem_id, generated_code, model and generation_config.', required: true }), batch_metadata: Property.Json({ displayName: 'Batch Metadata', required: true }) }, async run(c) { return request(c.auth, '/critpt/evaluate', undefined, c.propsValue) } })
+export const artificialAnalysis = createPiece({ displayName: 'Artificial Analysis', description: 'Access AI model benchmark data. Provider attribution and plan-specific data-use and redistribution terms apply.', logoUrl: 'https://weavz.io/integrations/artificial-analysis.svg', authors: [], categories: [PieceCategory.ARTIFICIAL_INTELLIGENCE], auth: PieceAuth.SecretText({ displayName: 'API Key', required: true }), actions: [listFree, list, get, providers, evaluate], triggers: [] })

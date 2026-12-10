@@ -1,0 +1,74 @@
+# Build-context guard: deny local credentials, generated dependency trees and
+# VCS metadata. Nothing here is needed to build the image; only source,
+# manifests, lockfile and scripts/ are copied.
+#
+# If the build fails with "file not found" for a workspace, add that workspace
+# directory to the COPY lines in the Dockerfile instead of opening this file up.
+
+# --- VCS / editor / CI ------------------------------------------------
+.git
+.git/**
+.gitignore
+.gitattributes
+.github
+.vscode
+.idea
+.opencode
+worker.jsonl
+
+# --- installed / generated dependency trees (rebuilt via npm ci) -------
+node_modules
+**/node_modules
+.npm
+.npmrc
+**/.npmrc
+.nvmrc
+.yarn
+**/.yarn
+.pnp.*
+**/__pycache__
+
+# --- build output (regenerated inside the build stage) -----------------
+**/dist
+**/build
+**/.next
+**/.turbo
+**/.vite
+**/.cache
+**/coverage
+**/.nyc_output
+**/*.tsbuildinfo
+
+# --- local credentials and environment files (NEVER shipped) -----------
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+secrets
+**/secrets
+.aws
+**/.aws
+.docker
+**/.docker
+npm-debug.log*
+yarn-error.log*
+**/*.log
+
+# --- local-only deployment artifacts ----------------------------------
+docker-compose.override.yml
+docker-compose.debug.yml
+docker-compose.yml
+DOCKER.md
+docker/tests
+.dockerignore
+
+# --- OS / editor noise --------------------------------------------------
+**/.DS_Store
+**/.AppleDouble
+**/*~
+**/*.swp

@@ -1,0 +1,29 @@
+import { createAction, createPiece, PieceAuth, Property } from '@activepieces/pieces-framework'
+import { PieceCategory } from '@activepieces/shared'
+import { secretTextValue } from '../auth-helpers'
+type P = Record<string, unknown>
+function redact(value: unknown): unknown {
+ if (Array.isArray(value)) return value.map(redact)
+ if (!value || typeof value !== 'object') return value
+ return Object.fromEntries(Object.entries(value as P).filter(([key]) => key !== 'turnstile_secret').map(([key, item]) => [key, redact(item)]))
+}
+async function call(auth: unknown, path: string, method = 'GET', body?: P, query?: P) {
+ const url = new URL(`https://usebasin.com/api/v1/${path}`)
+ for (const [k, v] of Object.entries(query || {})) if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v))
+ const r = await fetch(url.toString(), { method, headers: { Authorization: `Token ${secretTextValue(auth)}`, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) , redirect: 'manual' }); if (r.status >= 300 && r.status < 400) throw new Error('Provider request redirected.');
+ if (!r.ok) throw new Error(`Basin request failed (${r.status}).`)
+ const text = await r.text(); if (!text) return { success: true }; try { return redact(JSON.parse(text)) } catch { throw new Error('Basin returned an invalid response.') }
+}
+const text = (displayName: string, required = false) => Property.ShortText({ displayName, required })
+const seg = (value: unknown) => { if (typeof value !== 'string' || !value.trim()) throw new Error('Resource ID is required.'); return encodeURIComponent(value) }
+const listForms = createAction({ name: 'list_forms', displayName: 'List Forms', description: 'List forms available to the account key.', requireAuth: true, props: {}, async run(c) { return call(c.auth, 'forms') } })
+const getForm = createAction({ name: 'get_form', displayName: 'Get Form', description: 'Get a form.', requireAuth: true, props: { form_id: text('Form ID', true) }, async run(c) { return call(c.auth, `forms/${seg(c.propsValue.form_id)}`) } })
+const createForm = createAction({ name: 'create_form', displayName: 'Create Form', description: 'Create a form within a project.', requireAuth: true, props: { name: text('Name', true), project_id: Property.Number({ displayName: 'Project ID', required: true }) }, async run(c) { return call(c.auth, 'forms/', 'POST', { form: c.propsValue }) } })
+const updateForm = createAction({ name: 'update_form', displayName: 'Update Form', description: 'Update form name and settings. Include only fields you intend to change.', requireAuth: true, props: { form_id: text('Form ID', true), fields: Property.Json({ displayName: 'Form Settings', description: 'Provider form fields; do not include secrets.', required: true }) }, async run(c) { const p = c.propsValue; if (!p.fields || typeof p.fields !== 'object' || Array.isArray(p.fields)) throw new Error('Form settings must be an object.'); if ('turnstile_secret' in p.fields) throw new Error('Update sensitive form secrets directly in Basin.'); return call(c.auth, `forms/${seg(p.form_id)}`, 'PUT', { form: p.fields }) } })
+const deleteForm = createAction({ name: 'delete_form', displayName: 'Delete Form', description: 'Delete a form.', requireAuth: true, props: { form_id: text('Form ID', true) }, async run(c) { return call(c.auth, `forms/${seg(c.propsValue.form_id)}`, 'DELETE') } })
+const list = createAction({ name: 'list_submissions', displayName: 'List Submissions', description: 'Search form submissions; may include personal data.', requireAuth: true, props: { form_id: text('Form ID'), filter_by: text('Filter (new, spam, trash, all)'), query: text('Search'), page: Property.Number({ displayName: 'Page', required: false }) }, async run(c) { return call(c.auth, 'submissions/', 'GET', undefined, c.propsValue) } })
+const get = createAction({ name: 'get_submission', displayName: 'Get Submission', description: 'Get one submission.', requireAuth: true, props: { submission_id: text('Submission ID', true) }, async run(c) { return call(c.auth, `submissions/${seg(c.propsValue.submission_id)}`) } })
+const update = createAction({ name: 'update_submission', displayName: 'Update Submission', description: 'Change read, spam or trash status.', requireAuth: true, props: { submission_id: text('Submission ID', true), read: Property.Checkbox({ displayName: 'Read', required: false }), spam: Property.Checkbox({ displayName: 'Spam', required: false }), trash: Property.Checkbox({ displayName: 'Trash', required: false }) }, async run(c) { const p = c.propsValue; return call(c.auth, `submissions/${seg(p.submission_id)}`, 'PATCH', { submission: Object.fromEntries(Object.entries({ read: p.read, spam: p.spam, trash: p.trash }).filter(([,v]) => v != null)) }) } })
+const remove = createAction({ name: 'delete_submission', displayName: 'Delete Submission', description: 'Delete one submission.', requireAuth: true, props: { submission_id: text('Submission ID', true) }, async run(c) { return call(c.auth, `submissions/${seg(c.propsValue.submission_id)}`, 'DELETE') } })
+const refire = createAction({ name: 'refire_submission_webhooks', displayName: 'Re-fire Submission Webhooks', description: 'Re-send webhooks for one submission.', requireAuth: true, props: { submission_id: text('Submission ID', true) }, async run(c) { return call(c.auth, `submissions/${seg(c.propsValue.submission_id)}/refire_webhooks`, 'POST') } })
+export const basin = createPiece({ displayName: 'Basin', description: 'Manage forms and submissions.', logoUrl: 'https://weavz.io/integrations/basin.svg', authors: [], categories: [PieceCategory.FORMS_AND_SURVEYS], auth: PieceAuth.SecretText({ displayName: 'Account or Form API Key', required: true }), actions: [listForms, getForm, createForm, updateForm, deleteForm, list, get, update, remove, refire], triggers: [] })

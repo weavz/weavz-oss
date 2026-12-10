@@ -1,0 +1,12 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { gatherup } from '../../../packages/core/src/integrations/gatherup'
+import { geocodio } from '../../../packages/core/src/integrations/geocodio'
+import { genderapiIo } from '../../../packages/core/src/integrations/genderapi-io'
+const original = globalThis.fetch
+afterEach(() => { globalThis.fetch = original; vi.restoreAllMocks() })
+const secret = { type: 'SECRET_TEXT', secret_text: 'abcdefabcdefabcdefabcdef' }
+describe('Shared wave A21', () => {
+ it('sends GatherUp stored credentials and disables immediate feedback requests', async () => { const f = vi.fn().mockResolvedValue(new Response('{}')); globalThis.fetch = f; await (gatherup as any)._actions.create_customer.run({ auth: { type: 'CUSTOM_AUTH', props: { clientId: 'client1', token: 'token1' } }, propsValue: { businessId: 42, firstName: 'A', lastName: 'B', email: 'a@example.com' } }); expect(f.mock.calls[0][1].headers.Authorization).toBe('Bearer token1'); expect(JSON.parse(f.mock.calls[0][1].body)).toMatchObject({ clientId: 'client1', businessId: 42, sendFeedbackRequest: 0 }); expect(f.mock.calls[0][1].redirect).toBe('manual') })
+ it('geocodes bounded batches with key in header', async () => { const f = vi.fn().mockResolvedValue(new Response('{}')); globalThis.fetch = f; const run = (addresses: unknown[]) => (geocodio as any)._actions.geocode_batch.run({ auth: secret, propsValue: { addresses } }); await expect(run(Array(101).fill('Address'))).rejects.toThrow('1–100'); await run(['123 Main St']); expect(f.mock.calls[0][0]).toBe('https://api.geocod.io/v2.1/geocode'); expect(f.mock.calls[0][1].headers.Authorization).toBe('Bearer abcdefabcdefabcdefabcdef'); expect(JSON.parse(f.mock.calls[0][1].body)).toEqual(['123 Main St']) })
+ it('rejects GenderAPI.io trial fallback and preserves account billing metadata', async () => { const f = vi.fn().mockResolvedValue(new Response('{"meta":{"access":{"mode":"ip_trial"}}}')); globalThis.fetch = f; const run = () => (genderapiIo as any)._actions.predict_name.run({ auth: secret, propsValue: { value: 'Alex' } }); await expect(run()).rejects.toThrow('shared trial credit'); expect(JSON.parse(f.mock.calls[0][1].body)).toEqual({ type: 'name', value: 'Alex', options: { ai_mode: 'off' } }); f.mockResolvedValue(new Response('{"data":{"gender":null},"meta":{"access":{"mode":"api_key"},"usage":{"billing_status":"confirmed"}}}')); expect((await run()).meta.usage.billing_status).toBe('confirmed') })
+})

@@ -1,0 +1,7 @@
+import { createAction,createPiece,PieceAuth,Property } from '@activepieces/pieces-framework'
+import { PieceCategory } from '@activepieces/shared'
+import { secretTextValue } from '../auth-helpers'
+async function request(a:unknown,path:string){const r=await fetch(`https://api.piloterr.com/v2/${path}`,{redirect:'manual',headers:{'x-api-key':secretTextValue(a),Accept:'application/json'}});if(!r.ok)throw new Error(`Piloterr request failed (${r.status})`);return r.json()}
+const usage=createAction({name:'get_usage',displayName:'Get Usage',description:'Get account API credit usage.',requireAuth:true,props:{},async run(c){return request(c.auth,'usage')}})
+const search=createAction({name:'google_search',displayName:'Google Search',description:'Get search results. Each call consumes a Piloterr credit; query text appears in the request URL.',requireAuth:true,props:{query:Property.ShortText({displayName:'Search Query',required:true})},async run(c){const q=c.propsValue.query?.trim();if(!q||q.length>500)throw new Error('Invalid search query');return request(c.auth,`google/search?${new URLSearchParams({query:q})}`)}})
+export const piloterr=createPiece({displayName:'Piloterr',description:'Inspect API credit usage and search the web.',logoUrl:'https://weavz.io/integrations/piloterr.svg',authors:[],categories:[PieceCategory.DEVELOPER_TOOLS],auth:PieceAuth.SecretText({displayName:'API Key',required:true}),actions:[usage,search],triggers:[]})

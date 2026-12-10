@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-15T22:51:57.086288+00:00",
+  "title": "Design System: Weavz dashboard",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Warm orange"
+      },
+      "background": {
+        "role": "neutral",
+        "displayName": "Warm canvas"
+      },
+      "dark-primary": {
+        "role": "primary",
+        "displayName": "Warm orange in dark theme"
+      },
+      "dark-background": {
+        "role": "neutral",
+        "displayName": "Dark warm canvas"
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Entry-page headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Standard PageHeader heading."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Compact interface text."
+      },
+      "body-relaxed": {
+        "displayName": "Body Relaxed",
+        "purpose": "Longer setup explanations."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Configuration and code output."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow",
+        "value": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+        "purpose": "Shared Card, primary Button and active tab."
+      },
+      {
+        "name": "shadow-sm",
+        "value": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+        "purpose": "Input and supporting Button variants."
+      },
+      {
+        "name": "shadow-lg",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "Dialog content."
+      }
+    ],
+    "motion": [
+      {
+        "name": "default-transition-duration",
+        "value": "150ms",
+        "purpose": "Installed Tailwind default for shared color transitions."
+      },
+      {
+        "name": "default-transition-timing-function",
+        "value": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Installed Tailwind transition default."
+      },
+      {
+        "name": "sidebar-and-dialog-duration",
+        "value": "200ms",
+        "purpose": "Explicit sidebar geometry and dialog duration."
+      },
+      {
+        "name": "sidebar-ease",
+        "value": "linear",
+        "purpose": "Explicit sidebar geometry transition."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "40rem"
+      },
+      {
+        "name": "md",
+        "value": "48rem"
+      },
+      {
+        "name": "lg",
+        "value": "64rem"
+      },
+      {
+        "name": "xl",
+        "value": "80rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Shared Button primary variant at its default size.",
+      "html": "<button type=\"button\" class=\"ds-button-primary\">Save changes</button>",
+      "css": ".ds-button-primary{font-family:var(--font-sans, \"Inter\", ui-sans-serif, system-ui, -apple-system, sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;white-space:nowrap;border-radius:calc(var(--radius, 0.625rem) - 2px);height:2.25rem;padding:0.5rem 1rem;font-size:0.875rem;line-height:1.25rem;font-weight:500;cursor:pointer;border:0;transition:color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);background:var(--primary, oklch(0.62 0.14 50));color:var(--primary-foreground, oklch(0.98 0.005 50));box-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);} .ds-button-primary:hover{background:color-mix(in oklab, var(--primary, oklch(0.62 0.14 50)) 90%, transparent);} .ds-button-primary:focus-visible{outline:none;box-shadow:0 0 0 1px var(--ring, oklch(0.62 0.14 50));} .ds-button-primary:disabled{pointer-events:none;opacity:0.5;}"
+    },
+    {
+      "name": "Destructive button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Shared Button destructive variant at its default size.",
+      "html": "<button type=\"button\" class=\"ds-button-destructive\">Disconnect</button>",
+      "css": ".ds-button-destructive{font-family:var(--font-sans, \"Inter\", ui-sans-serif, system-ui, -apple-system, sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;white-space:nowrap;border-radius:calc(var(--radius, 0.625rem) - 2px);height:2.25rem;padding:0.5rem 1rem;font-size:0.875rem;line-height:1.25rem;font-weight:500;cursor:pointer;border:0;transition:color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);background:var(--destructive, oklch(0.55 0.2 25));color:var(--destructive-foreground, oklch(0.98 0.005 50));box-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);} .ds-button-destructive:hover{background:color-mix(in oklab, var(--destructive, oklch(0.55 0.2 25)) 90%, transparent);} .ds-button-destructive:focus-visible{outline:none;box-shadow:0 0 0 1px var(--ring, oklch(0.62 0.14 50));} .ds-button-destructive:disabled{pointer-events:none;opacity:0.5;}"
+    },
+    {
+      "name": "Outline button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Shared Button outline variant at its default size.",
+      "html": "<button type=\"button\" class=\"ds-button-outline\">Open app</button>",
+      "css": ".ds-button-outline{font-family:var(--font-sans, \"Inter\", ui-sans-serif, system-ui, -apple-system, sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;white-space:nowrap;border-radius:calc(var(--radius, 0.625rem) - 2px);height:2.25rem;padding:0.5rem 1rem;font-size:0.875rem;line-height:1.25rem;font-weight:500;cursor:pointer;border:0;transition:color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);border:1px solid var(--input, oklch(0.9 0.005 50));background:var(--background, oklch(0.99 0.002 50));color:var(--foreground, oklch(0.17 0.02 50));box-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);} .ds-button-outline:hover{background:var(--accent, oklch(0.95 0.01 50));color:var(--accent-foreground, oklch(0.22 0.02 50));} .ds-button-outline:focus-visible{outline:none;box-shadow:0 0 0 1px var(--ring, oklch(0.62 0.14 50));} .ds-button-outline:disabled{pointer-events:none;opacity:0.5;}"
+    },
+    {
+      "name": "Secondary button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Shared Button secondary variant at its default size.",
+      "html": "<button type=\"button\" class=\"ds-button-secondary\">Back</button>",
+      "css": ".ds-button-secondary{font-family:var(--font-sans, \"Inter\", ui-sans-serif, system-ui, -apple-system, sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;white-space:nowrap;border-radius:calc(var(--radius, 0.625rem) - 2px);height:2.25rem;padding:0.5rem 1rem;font-size:0.875rem;line-height:1.25rem;font-weight:500;cursor:pointer;border:0;transition:color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);background:var(--secondary, oklch(0.95 0.01 50));color:var(--secondary-foreground, oklch(0.22 0.02 50));box-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);} .ds-button-secondary:hover{background:color-mix(in oklab, var(--secondary, oklch(0.95 0.01 50)) 80%, transparent);} .ds-button-secondary:focus-visible{outline:none;box-shadow:0 0 0 1px var(--ring, oklch(0.62 0.14 50));} .ds-button-secondary:disabled{pointer-events:none;opacity:0.5;}"
+    },
+    {
+      "name": "Ghost button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Shared Button ghost variant at its default size.",
+      "html": "<button type=\"button\" class=\"ds-button-ghost\">Cancel</button>",
+      "css": ".ds-button-ghost{font-family:var(--font-sans, \"Inter\", ui-sans-serif, system-ui, -apple-system, sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;white-space:nowrap;border-radius:calc(var(--radius, 0.625rem) - 2px);height:2.25rem;padding:0.5rem 1rem;font-size:0.875rem;line-height:1.25rem;font-weight:500;cursor:pointer;border:0;transition:color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);background:transparent;color:var(--foreground, oklch(0.17 0.02 50));} .ds-button-ghost:hover{background:var(--accent, oklch(0.95 0.01 50));color:var(--accent-foreground, oklch(0.22 0.02 50));} .ds-button-ghost:focus-visible{outline:none;box-shadow:0 0 0 1px var(--ring, oklch(0.62 0.14 50));} .ds-button-ghost:disabled{pointer-events:none;opacity:0.5;}"
+    },
+    {
+      "name": "Link button",
+      "kind": "button",
+      "refersTo": "button-link",
+      "description": "Shared Button link variant at its default size.",
+      "html": "<button type=\"button\" class=\"ds-button-link\">Read the guide</button>",
+      "css": ".ds-button-link{font-family:var(--font-sans, \"Inter\", ui-sans-serif, system-ui, -apple-system, sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;white-space:nowrap;border-radius:calc(var(--radius, 0.625rem) - 2px);height:2.25rem;padding:0.5rem 1rem;font-size:0.875rem;line-height:1.25rem;font-weight:500;cursor:pointer;border:0;transition:color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);background:transparent;color:var(--primary, oklch(0.62 0.14 50));text-decoration:none;text-underline-offset:4px;} .ds-button-link:hover{text-decoration:underline;} .ds-button-link:focus-visible{outline:none;box-shadow:0 0 0 1px var(--ring, oklch(0.62 0.14 50));} .ds-button-link:disabled{pointer-events:none;opacity:0.5;}"
+    },
+    {
+      "name": "Text input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Shared Input with semantic placeholder, border and focus ring.",
+      "html": "<input class=\"ds-input\" aria-label=\"Search apps\" placeholder=\"Search apps…\" />",
+      "css": ".ds-input{font-family:var(--font-sans, \"Inter\", ui-sans-serif, system-ui, -apple-system, sans-serif);border-radius:calc(var(--radius, 0.625rem) - 2px);display:flex;width:100%;height:2.25rem;padding:0.25rem 0.75rem;font-size:0.875rem;line-height:1.25rem;background:transparent;color:var(--foreground, oklch(0.17 0.02 50));border:1px solid var(--input, oklch(0.9 0.005 50));box-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);transition:color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);} .ds-input::placeholder{color:var(--muted-foreground, oklch(0.52 0.02 50));} .ds-input:focus-visible{outline:none;box-shadow:0 0 0 1px var(--ring, oklch(0.62 0.14 50));} .ds-input:disabled{cursor:not-allowed;opacity:0.5;}"
+    },
+    {
+      "name": "Active navigation row",
+      "kind": "nav",
+      "refersTo": "nav-active",
+      "description": "Compact active SidebarMenuButton treatment.",
+      "html": "<nav aria-label=\"Dashboard preview\"><a class=\"ds-nav\" href=\"#apps\" aria-current=\"page\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg><span>Apps</span></a></nav>",
+      "css": ".ds-nav{font-family:var(--font-sans, \"Inter\", ui-sans-serif, system-ui, -apple-system, sans-serif);border-radius:calc(var(--radius, 0.625rem) - 2px);display:flex;align-items:center;gap:0.5rem;height:2rem;padding:0.5rem;font-size:0.875rem;line-height:1.25rem;font-weight:500;text-decoration:none;background:var(--sidebar-accent, oklch(0.95 0.01 50));color:var(--sidebar-accent-foreground, oklch(0.22 0.02 50));} .ds-nav:hover,.ds-nav:active{background:var(--sidebar-accent, oklch(0.95 0.01 50));color:var(--sidebar-accent-foreground, oklch(0.22 0.02 50));} .ds-nav:focus-visible{outline:none;box-shadow:0 0 0 2px var(--sidebar-ring, oklch(0.62 0.14 50));} .ds-nav svg{flex-shrink:0;}"
+    },
+    {
+      "name": "Secondary badge",
+      "kind": "chip",
+      "refersTo": "badge-secondary",
+      "description": "Shared secondary Badge; wording identifies the state.",
+      "html": "<span class=\"ds-badge\">Connected</span>",
+      "css": ".ds-badge{font-family:var(--font-sans, \"Inter\", ui-sans-serif, system-ui, -apple-system, sans-serif);border-radius:calc(var(--radius, 0.625rem) - 2px);display:inline-flex;align-items:center;border:1px solid transparent;padding:0.125rem 0.625rem;font-size:0.75rem;line-height:1rem;font-weight:600;background:var(--secondary, oklch(0.95 0.01 50));color:var(--secondary-foreground, oklch(0.22 0.02 50));transition:color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);} .ds-badge:hover{background:color-mix(in oklab, var(--secondary, oklch(0.95 0.01 50)) 80%, transparent);}"
+    },
+    {
+      "name": "Shared card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Shared Card with its header and content inset; catalog articles use a separate border-only composition.",
+      "html": "<section class=\"ds-card\"><header class=\"ds-card-header\"><h2 class=\"ds-card-title\">Connected apps</h2><p class=\"ds-card-description\">Manage the accounts your AI can use.</p></header><div class=\"ds-card-content\">Choose an app to review its account.</div></section>",
+      "css": ".ds-card{font-family:var(--font-sans, \"Inter\", ui-sans-serif, system-ui, -apple-system, sans-serif);border:1px solid var(--border, oklch(0.9 0.005 50));border-radius:calc(var(--radius, 0.625rem) + 4px);background:var(--card, oklch(1 0 0));color:var(--card-foreground, oklch(0.17 0.02 50));box-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);} .ds-card-header{display:flex;flex-direction:column;gap:0.375rem;padding:1.5rem;} .ds-card-title{margin:0;font-size:1rem;font-weight:600;line-height:1;letter-spacing:-0.025em;} .ds-card-description{margin:0;font-size:0.875rem;line-height:1.25rem;color:var(--muted-foreground, oklch(0.52 0.02 50));} .ds-card-content{padding:0 1.5rem 1.5rem;font-size:1rem;line-height:1.5rem;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The warm workbench (descriptive extraction, not an owner-supplied metaphor)",
+    "overview": "The dashboard is an operational interface: warm neutral surfaces hold compact navigation, account controls and setup tasks. Orange marks primary actions and selected details. The existing Weavz identity and shared primitives remain the visual authority.\n\nThis document describes the implemented dashboard, including its light and dark themes. It does not establish a new brand direction or prescribe website styling. Composio is the approved workflow reference; the visual language here comes from Weavz code and rendered dashboard screens.",
+    "keyCharacteristics": [
+      "Warm neutral backgrounds with an orange action accent.",
+      "Compact controls and navigation, with more space around setup instructions.",
+      "Borders and tonal separation with modest shared-component shadows.",
+      "Responsive stacking that retains readable labels and actions."
+    ],
+    "rules": [],
+    "dos": [
+      "Do reuse the shared dashboard primitives and semantic theme variables.",
+      "Do keep action labels, account ownership and selection states visible beside icons.",
+      "Do allow narrow layouts to stack controls and wrap explanatory text.",
+      "Do preserve the existing Weavz logo and provider logo assets."
+    ],
+    "donts": [
+      "Don't hard-code a light-theme surface into a theme-aware dashboard component.",
+      "Don't treat the workflow reference as approval to replace Weavz typography or palette.",
+      "Don't use a status color as the only indication of state.",
+      "Don't assume all panels share the same elevation or padding; preserve the chosen component pattern."
+    ]
+  }
+}

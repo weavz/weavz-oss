@@ -1,0 +1,12 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { docmosis } from '../../../packages/core/src/integrations/docmosis'
+import { docparser } from '../../../packages/core/src/integrations/docparser'
+import { docraptor } from '../../../packages/core/src/integrations/docraptor'
+const original=globalThis.fetch
+afterEach(()=>{globalThis.fetch=original;vi.restoreAllMocks()})
+const run=(p:any,n:string,propsValue:Record<string,unknown>)=>p._actions[n].run({auth:{type:'SECRET_TEXT',secret_text:'test-key'},propsValue})
+describe('Shared catalog wave A14',()=>{
+ it('renders Docmosis PDFs in a fixed region with header key and bounded output',async()=>{const f=vi.fn().mockImplementation(async()=>new Response('%PDF-1.4',{status:200}));globalThis.fetch=f;const x=await run(docmosis,'render_pdf',{region:'eu',templateName:'a.docx',data:{name:'A'}});expect(f.mock.calls[0][0]).toBe('https://eu1.dws4.docmosis.com/api/render');expect(f.mock.calls[0][1].headers.accessKey).toBe('test-key');expect(f.mock.calls[0][1].redirect).toBe('manual');expect(x.base64Content).toBe(btoa('%PDF-1.4'));await expect(run(docmosis,'render_pdf',{region:'evil',templateName:'a',data:{}})).rejects.toThrow('region')})
+ it('uploads base64 document and removes Docparser access tokens from status',async()=>{const f=vi.fn().mockImplementation(async()=>new Response('{"filename":"a.pdf","token":"secret-token","processing_in_progress":true}',{status:200}));globalThis.fetch=f;const x=await run(docparser,'get_document_status',{parserId:'abc',documentId:'123'});expect(JSON.stringify(x)).not.toContain('secret-token');expect(f.mock.calls[0][1].headers.api_key).toBe('test-key');expect(f.mock.calls[0][1].redirect).toBe('manual');await run(docparser,'upload_document',{parserId:'abc',filename:'a.pdf',content:btoa('PDF')});expect(f.mock.calls[1][1].body.get('file_content')).toBe(btoa('PDF'));await expect(run(docparser,'upload_document',{parserId:'../x',filename:'a',content:btoa('X')})).rejects.toThrow('Invalid')})
+ it('renders DocRaptor PDF using Basic authentication and no redirects',async()=>{const f=vi.fn().mockImplementation(async()=>new Response('%PDF-1.4',{status:200}));globalThis.fetch=f;const x=await run(docraptor,'render_pdf',{html:'<p>hi</p>',test:true});expect(f.mock.calls[0][1].headers.Authorization).toBe(`Basic ${btoa('test-key:')}`);expect(f.mock.calls[0][1].redirect).toBe('manual');expect(JSON.parse(f.mock.calls[0][1].body)).toEqual({type:'pdf',document_content:'<p>hi</p>',test:true});expect(x.base64Content).toBe(btoa('%PDF-1.4'))})
+})

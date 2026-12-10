@@ -1,0 +1,8 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { motion } from '../../../packages/core/src/integrations/motion'
+const auth={type:'SECRET_TEXT',secret_text:'test-key'}
+afterEach(()=>vi.unstubAllGlobals())
+describe('Motion',()=>{
+ it('creates and updates tasks with header credentials',async()=>{const f=vi.fn().mockImplementation(async()=>new Response('{}'));vi.stubGlobal('fetch',f);await motion.getAction('create_task')!.run({auth,propsValue:{name:'Review',workspace_id:'abc',assignee_id:'u1'}} as never);expect(f.mock.calls[0][1]).toMatchObject({method:'POST',headers:expect.objectContaining({'X-API-Key':'test-key'}),body:'{"name":"Review","workspaceId":"abc","assigneeId":"u1"}'});await motion.getAction('update_task')!.run({auth,propsValue:{task_id:'task_1',name:'Revised',workspace_id:'abc',status:'Done'}} as never);expect(f.mock.calls[1][0]).toBe('https://api.usemotion.com/v1/tasks/task_1');expect(f.mock.calls[1][1].body).toBe('{"name":"Revised","workspaceId":"abc","status":"Done"}')})
+ it('encodes cursor and refuses unsafe IDs and redirects',async()=>{const f=vi.fn().mockResolvedValue(new Response(null,{status:302,headers:{Location:'https://attacker.invalid'}}));vi.stubGlobal('fetch',f);await expect(motion.getAction('get_task')!.run({auth,propsValue:{task_id:'..'}} as never)).rejects.toThrow('Invalid task');expect(f).not.toHaveBeenCalled();await expect(motion.getAction('list_tasks')!.run({auth,propsValue:{cursor:'a+b'}} as never)).rejects.toThrow('(302)');expect(f.mock.calls[0][0]).toBe('https://api.usemotion.com/v1/tasks?cursor=a%2Bb');expect(f.mock.calls[0][1].redirect).toBe('manual')})
+})

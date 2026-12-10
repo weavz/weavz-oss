@@ -1,0 +1,153 @@
+# Weavz single-host Docker Compose stack. See DEPLOYMENT.md.
+# Only the app port is published, on loopback. Use docker/env.template
+# with unique secrets. An explicitly named Compose project isolates volumes.
+
+name: weavz
+
+x-app-environment: &app-environment
+  NODE_ENV: production
+  PORT: "3000"
+  DATABASE_URL: postgresql://${POSTGRES_USER:-weavz}:${POSTGRES_PASSWORD:?Provide a database password}@postgres:5432/${POSTGRES_DB:-weavz}
+  REDIS_URL: redis://valkey:6379
+  ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Provide an encryption key}
+  PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
+  BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+  BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Provide a Better Auth secret}
+  CLOUDFLARE_EMAIL_ACCOUNT_ID: ${CLOUDFLARE_EMAIL_ACCOUNT_ID:-}
+  CLOUDFLARE_EMAIL_API_TOKEN: ${CLOUDFLARE_EMAIL_API_TOKEN:-}
+  EMAIL_FROM: ${EMAIL_FROM:-}
+  GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+  GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+  SERVICE_KEY: ${SERVICE_KEY:-}
+  STORAGE_ENDPOINT: ${STORAGE_ENDPOINT:-http://rustfs:9000}
+  STORAGE_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY_ID:?Provide an object store access key}
+  STORAGE_SECRET_ACCESS_KEY: ${STORAGE_SECRET_ACCESS_KEY:?Provide an object store secret key}
+  STORAGE_BUCKET_NAME: ${STORAGE_BUCKET:-weavz}
+  STORAGE_REGION: ${STORAGE_REGION:-us-east-1}
+  # The migrate job/app must not race each other; the dedicated `migrate`
+  # service owns schema changes. Set to 1 only when running the app alone.
+  MIGRATE_ON_START: ${MIGRATE_ON_START:-0}
+  # Skip the TCP wait only if an external supervisor guarantees DB readiness.
+  WAIT_FOR_DATABASE: ${WAIT_FOR_DATABASE:-1}
+  HEALTHCHECK_PATH: "/health"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-weavz}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Provide a database password}
+      POSTGRES_DB: ${POSTGRES_DB:-weavz}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    stop_grace_period: 30s
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    restart: unless-stopped
+    command: ["valkey-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    volumes:
+      - valkeydata:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+
+  rustfs:
+    image: ${RUSTFS_IMAGE:-docker.io/rustfs/rustfs:latest}
+    restart: unless-stopped
+    command: ["/data"]
+    environment:
+      RUSTFS_ACCESS_KEY: ${STORAGE_ACCESS_KEY_ID:?Provide an object store access key}
+      RUSTFS_SECRET_KEY: ${STORAGE_SECRET_ACCESS_KEY:?Provide an object store secret key}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ENABLE: "false"
+      RUSTFS_OBS_LOGGER_LEVEL: error
+    volumes:
+      - rustfsdata:/data
+
+  storage-init:
+    image: ${WEAVZ_IMAGE:-weavz:local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: "no"
+    depends_on:
+      - rustfs
+    environment: *app-environment
+    entrypoint: ["node", "/app/docker/init-s3.mjs"]
+    command: []
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  migrate:
+    image: ${WEAVZ_IMAGE:-weavz:local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: "no"
+    command: ["migrate"]
+    environment: *app-environment
+    depends_on:
+      postgres:
+        condition: service_healthy
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  weavz:
+    image: ${WEAVZ_IMAGE:-weavz:local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    init: true
+    environment: *app-environment
+    # Loopback only: the API itself listens on 0.0.0.0:3000 inside the
+    # container, but the host mapping is never exposed to the LAN.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      storage-init:
+        condition: service_completed_successfully
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "node", "/app/docker/healthcheck.mjs"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 45s
+
+volumes:
+  pgdata:
+  valkeydata:
+  rustfsdata:

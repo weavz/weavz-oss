@@ -1,0 +1,9 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { googlePhotos } from '../../../packages/core/src/integrations/google-photos'
+import { griptape } from '../../../packages/core/src/integrations/griptape'
+const original = globalThis.fetch
+afterEach(() => { globalThis.fetch = original; vi.restoreAllMocks() })
+describe('Shared wave A23', () => {
+ it('uses Google OAuth and returns app-created album metadata without bearer URLs', async () => { const f = vi.fn().mockResolvedValue(new Response('{"id":"album","title":"A","coverPhotoBaseUrl":"https://example.com/secret"}')); globalThis.fetch = f; const result = await (googlePhotos as any)._actions.create_album.run({ auth: { access_token: 'oauth-key' }, propsValue: { title: 'A' } }); expect(f.mock.calls[0][0]).toBe('https://photoslibrary.googleapis.com/v1/albums'); expect(f.mock.calls[0][1].headers.Authorization).toBe('Bearer oauth-key'); expect(f.mock.calls[0][1].redirect).toBe('manual'); expect(JSON.parse(f.mock.calls[0][1].body)).toEqual({ album: { title: 'A' } }); expect(result).not.toHaveProperty('coverPhotoBaseUrl') })
+ it('starts a Griptape run using the stored key and documented body', async () => { const f = vi.fn().mockResolvedValue(new Response('{"assistant_run_id":"run1"}')); globalThis.fetch = f; const run = (assistantId: string) => (griptape as any)._actions.create_assistant_run.run({ auth: { type: 'SECRET_TEXT', secret_text: 'key' }, propsValue: { assistantId, threadId: 'thread-1', input: 'Hello' } }); await expect(run('../bad')).rejects.toThrow('Invalid ID'); expect(await run('assistant-1')).toEqual({ assistantRunId: 'run1' }); expect(f.mock.calls[0][0]).toBe('https://cloud.griptape.ai/api/assistants/assistant-1/runs'); expect(f.mock.calls[0][1].headers.Authorization).toBe('Bearer key'); expect(f.mock.calls[0][1].redirect).toBe('manual'); expect(JSON.parse(f.mock.calls[0][1].body)).toEqual({ args: [], stream: false, thread_id: 'thread-1', input: 'Hello' }) })
+})

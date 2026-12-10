@@ -1,0 +1,9 @@
+import { afterEach, expect, it, vi } from 'vitest'
+import { docsumo } from '../../../packages/core/src/integrations/docsumo'
+import { docugenerate } from '../../../packages/core/src/integrations/docugenerate'
+const auth={type:'SECRET_TEXT',secret_text:'secret'}
+afterEach(()=>vi.unstubAllGlobals())
+it('recognizes an empty 202 processing response',async()=>{vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response(null,{status:202})));await expect(docsumo.getAction('get_extracted_data')!.run({auth,propsValue:{document_id:'abc'}} as never)).resolves.toEqual({status:'processing'})})
+it('rejects malformed and oversized base64 without provider requests',async()=>{const f=vi.fn();vi.stubGlobal('fetch',f);for(const file of ['bad!', 'AAAA'.repeat(3_333_334)])await expect(docsumo.getAction('upload_base64')!.run({auth,propsValue:{type:'invoice',filename:'a.pdf',file}} as never)).rejects.toThrow('base64');expect(f).not.toHaveBeenCalled()})
+it('stores a generated PDF with correct content type',async()=>{vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response('%PDF-1.4')));const write=vi.fn().mockResolvedValue('managed-file');await docugenerate.getAction('generate_pdf')!.run({auth,propsValue:{template_id:'abc',data:{}},files:{write}} as never);expect(write).toHaveBeenCalledWith(expect.objectContaining({contentType:'application/pdf'}))})
+it('cancels a declared oversized document',async()=>{const cancel=vi.fn();vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response(new ReadableStream({cancel}),{headers:{'content-length':'10000001'}})));const write=vi.fn();await expect(docugenerate.getAction('generate_pdf')!.run({auth,propsValue:{template_id:'abc',data:{}},files:{write}} as never)).rejects.toThrow('10 MB');expect(cancel).toHaveBeenCalledOnce();expect(write).not.toHaveBeenCalled()})

@@ -1,0 +1,16 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { builtwith } from '../../../packages/core/src/integrations/builtwith'
+import { bunnycdn } from '../../../packages/core/src/integrations/bunnycdn'
+import { callerapi } from '../../../packages/core/src/integrations/callerapi'
+import { callingly } from '../../../packages/core/src/integrations/callingly'
+const original=globalThis.fetch
+afterEach(()=>{globalThis.fetch=original;vi.restoreAllMocks()})
+const run=(p:any,n:string,propsValue:Record<string,unknown>)=>p._actions[n].run({auth:{type:'SECRET_TEXT',secret_text:'test-key'},propsValue})
+const mock=()=>{const f=vi.fn().mockImplementation(async()=>new Response('{"ok":true}',{status:200}));globalThis.fetch=f;return f}
+describe('Shared catalog wave A8',()=>{
+ it('sends BuiltWith keys only in headers and bounds domains',async()=>{const f=mock();await run(builtwith,'lookup_domains',{domains:['example.com','example.org']});expect(String(f.mock.calls[0][0])).toBe('https://api.builtwith.com/v26/api.json?LOOKUP=example.com%2Cexample.org');expect(f.mock.calls[0][1].headers.Authorization).toBe('API test-key');await expect(run(builtwith,'lookup_domains',{domains:[]})).rejects.toThrow('1 to 16')})
+ it('purges a single Bunny pull zone and guards ID',async()=>{const f=mock();await expect(run(bunnycdn,'delete_pull_zone',{id:-1})).rejects.toThrow('positive');await run(bunnycdn,'purge_cache',{id:42});expect(f.mock.calls[0][0]).toBe('https://api.bunny.net/pullzone/42/purgeCache');expect(f.mock.calls[0][1].headers.AccessKey).toBe('test-key');expect(f.mock.calls[0][1].method).toBe('POST')})
+ it('never exposes pull-zone credentials from get, list, or create',async()=>{const f=vi.fn().mockImplementation(async(url:unknown,options:any)=>new Response(JSON.stringify(options.method==='POST'?{Id:7,Name:'zone',ZoneSecurityKey:'private',AWSSigningSecret:'aws-secret'}:String(url).includes('page=')?{Items:[{Id:7,Name:'zone',ZoneSecurityKey:'private',AWSSigningKey:'aws-key'}],CurrentPage:1,HasMoreItems:false}:{Id:7,Name:'zone',ZoneSecurityKey:'private',LogForwardingToken:'token'})));globalThis.fetch=f;const get=await run(bunnycdn,'get_pull_zone',{id:7});const list=await run(bunnycdn,'list_pull_zones',{page:1,perPage:10});const create=await run(bunnycdn,'create_pull_zone',{Name:'zone',OriginUrl:'https://example.test'});expect(get).toEqual({Id:7,Name:'zone'});expect(list).toEqual({Items:[{Id:7,Name:'zone'}],CurrentPage:1,HasMoreItems:false});expect(create).toEqual({Id:7,Name:'zone'});expect(String(f.mock.calls[1][0])).toContain('page=1&perPage=10')})
+ it('uses CallerAPI header and bounded phone',async()=>{const f=mock();await run(callerapi,'lookup_number',{phone:'+14155550123'});expect(f.mock.calls[0][0]).toBe('https://api.callerapi.com/api/lookup/%2B14155550123');expect(f.mock.calls[0][1].headers['x-auth']).toBe('test-key');await expect(run(callerapi,'lookup_number',{phone:'../x'})).rejects.toThrow('number')})
+ it('sends Callingly SMS using its documented body',async()=>{const f=mock();await run(callingly,'send_sms',{phone_number:'+14155550123',sms_number:'+14155550124',message:'hello'});expect(f.mock.calls[0][0]).toBe('https://api.callingly.com/v1/sms');expect(f.mock.calls[0][1].headers.Authorization).toBe('Bearer test-key');expect(JSON.parse(f.mock.calls[0][1].body).message).toBe('hello')})
+})

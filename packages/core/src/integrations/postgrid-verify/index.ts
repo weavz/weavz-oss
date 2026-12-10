@@ -1,0 +1,5 @@
+import { createAction,createPiece,PieceAuth,Property } from '@activepieces/pieces-framework'
+import { PieceCategory } from '@activepieces/shared'
+import { secretTextValue } from '../auth-helpers'
+const verify=createAction({name:'verify_address',displayName:'Verify Address',description:'Verify a US or Canadian address. Provider quota and plan charges may apply.',requireAuth:true,props:{address:Property.ShortText({displayName:'Full Address',required:true})},async run(c){const r=await fetch('https://api.postgrid.com/v1/addver/verifications',{method:'POST',redirect:'manual',headers:{'x-api-key':secretTextValue(c.auth),Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({address:c.propsValue.address})});if(!r.ok)throw new Error(`PostGrid Verify request failed (${r.status}).`);return r.json()}})
+export const postgridVerify=createPiece({displayName:'PostGrid Verify',description:'Verify postal addresses.',logoUrl:'https://weavz.io/integrations/postgrid-verify.svg',authors:[],categories:[PieceCategory.PRODUCTIVITY],auth:PieceAuth.SecretText({displayName:'Address Verification API Key',required:true}),actions:[verify],triggers:[]})

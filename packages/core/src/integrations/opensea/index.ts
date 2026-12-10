@@ -1,0 +1,8 @@
+import { createAction, createPiece, PieceAuth, Property } from '@activepieces/pieces-framework'
+import { PieceCategory } from '@activepieces/shared'
+import { secretTextValue } from '../auth-helpers'
+async function request(auth:unknown,path:string){const r=await fetch(`https://api.opensea.io/api/v2/${path}`,{redirect:'manual',headers:{'X-API-KEY':secretTextValue(auth),Accept:'application/json'}});if(!r.ok)throw new Error(`OpenSea request failed (${r.status})`);return r.json()}
+function slug(v:string){const s=v?.trim();if(!s||!/^[a-zA-Z0-9_-]{1,128}$/.test(s))throw new Error('Invalid collection slug');return s}
+const get=createAction({name:'get_collection',displayName:'Get Collection',description:'Get OpenSea collection details.',requireAuth:true,props:{slug:Property.ShortText({displayName:'Collection Slug',required:true})},async run(c){return request(c.auth,`collections/${slug(c.propsValue.slug)}`)}})
+const stats=createAction({name:'get_collection_stats',displayName:'Get Collection Stats',description:'Get collection trading statistics. Read each amount with its reported currency symbol.',requireAuth:true,props:{slug:Property.ShortText({displayName:'Collection Slug',required:true})},async run(c){return request(c.auth,`collections/${slug(c.propsValue.slug)}/stats`)}})
+export const opensea=createPiece({displayName:'OpenSea',description:'Get NFT collection data from OpenSea. Appropriate OpenSea attribution is required when displaying data.',logoUrl:'https://weavz.io/integrations/opensea.svg',authors:[],categories:[PieceCategory.DEVELOPER_TOOLS],auth:PieceAuth.SecretText({displayName:'API Key',required:true}),actions:[get,stats],triggers:[]})

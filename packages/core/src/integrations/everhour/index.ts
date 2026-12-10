@@ -1,0 +1,18 @@
+import { createAction, createPiece, PieceAuth, Property } from '@activepieces/pieces-framework'
+import { PieceCategory } from '@activepieces/shared'
+import { secretTextValue } from '../auth-helpers'
+async function request(auth: unknown, path: string, method = 'GET', body?: unknown) {
+  const response = await fetch(`https://api.everhour.com${path}`, { method, redirect: 'manual', headers: { 'X-Api-Key': secretTextValue(auth), Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) })
+  if (!response.ok) throw new Error(`Everhour request failed (${response.status})`)
+  const text = await response.text()
+  return text ? JSON.parse(text) : { success: true }
+}
+function id(value: string) { if (!/^[a-zA-Z0-9:_-]{1,100}$/.test(value)) throw new Error('Invalid ID'); return encodeURIComponent(value) }
+const projectId = () => Property.ShortText({ displayName: 'Project ID', required: true })
+const taskId = () => Property.ShortText({ displayName: 'Task ID', required: true })
+const listProjects = createAction({ name: 'list_projects', displayName: 'List Projects', description: 'List projects available to the connection.', requireAuth: true, props: {}, async run(c) { return request(c.auth, '/projects') } })
+const listTasks = createAction({ name: 'list_project_tasks', displayName: 'List Project Tasks', description: 'List tasks for a project.', requireAuth: true, props: { projectId: projectId() }, async run(c) { return request(c.auth, `/projects/${id(c.propsValue.projectId)}/tasks`) } })
+const getTask = createAction({ name: 'get_task', displayName: 'Get Task', description: 'Get a task by ID.', requireAuth: true, props: { taskId: taskId() }, async run(c) { return request(c.auth, `/tasks/${id(c.propsValue.taskId)}`) } })
+const createTask = createAction({ name: 'create_task', displayName: 'Create Task', description: 'Create a task in a project.', requireAuth: true, props: { projectId: projectId(), name: Property.ShortText({ displayName: 'Task Name', required: true }), description: Property.LongText({ displayName: 'Description', required: false }) }, async run(c) { const { projectId, name, description } = c.propsValue; if (!name.trim() || name.length > 500 || (description && description.length > 2000)) throw new Error('Invalid task name or description'); return request(c.auth, `/projects/${id(projectId)}/tasks`, 'POST', { name: name.trim(), ...(description ? { description } : {}) }) } })
+const updateTask = createAction({ name: 'update_task', displayName: 'Update Task', description: 'Update a task name or open/closed status.', requireAuth: true, props: { taskId: taskId(), name: Property.ShortText({ displayName: 'Task Name', required: false }), status: Property.StaticDropdown({ displayName: 'Status', required: false, options: { options: [{ label: 'Open', value: 'open' }, { label: 'Closed', value: 'closed' }] } }) }, async run(c) { const { taskId, name, status } = c.propsValue; if ((!name && !status) || (name && (!name.trim() || name.length > 500)) || (status && !['open','closed'].includes(status))) throw new Error('Provide a valid name or status'); return request(c.auth, `/tasks/${id(taskId)}`, 'PUT', { ...(name ? { name: name.trim() } : {}), ...(status ? { status } : {}) }) } })
+export const everhour = createPiece({ displayName: 'Everhour', description: 'Manage Everhour projects and tasks.', logoUrl: 'https://weavz.io/integrations/everhour.svg', authors: [], categories: [PieceCategory.PRODUCTIVITY], auth: PieceAuth.SecretText({ displayName: 'API Key', required: true }), actions: [listProjects, listTasks, getTask, createTask, updateTask], triggers: [] })

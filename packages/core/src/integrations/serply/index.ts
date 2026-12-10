@@ -1,0 +1,5 @@
+import {createAction,createPiece,PieceAuth,Property} from '@activepieces/pieces-framework'
+import {PieceCategory} from '@activepieces/shared'
+import {secretTextValue} from '../auth-helpers'
+const search=createAction({name:'search',displayName:'Search Web',description:'Search the web; successful requests may consume credits.',requireAuth:true,props:{query:Property.ShortText({displayName:'Query',required:true})},async run(c){const query=c.propsValue.query;if(!query?.trim()||query.length>2000)throw new Error('Invalid query');const r=await fetch(`https://api.serply.io/v1/search/?${new URLSearchParams({q:query})}`,{redirect:'manual',headers:{'X-Api-Key':secretTextValue(c.auth),Accept:'application/json'}});if(!r.ok)throw new Error(`Serply request failed (${r.status})`);return r.json()}})
+export const serply=createPiece({displayName:'Serply',description:'Search web results.',logoUrl:'https://weavz.io/integrations/serply.svg',authors:[],categories:[PieceCategory.PRODUCTIVITY],auth:PieceAuth.SecretText({displayName:'API Key',required:true}),actions:[search],triggers:[]})

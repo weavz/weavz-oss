@@ -1,0 +1,6 @@
+import { afterEach, expect, it, vi } from 'vitest'
+import { cats } from '../../../packages/core/src/integrations/cats'
+const auth={type:'SECRET_TEXT',secret_text:'secret'}
+afterEach(()=>vi.unstubAllGlobals())
+it('extracts only a trusted created candidate ID',async()=>{for(const [location,expected] of [['/v3/candidates/42','42'],['https://api.catsone.com/v3/candidates/43','43'],['https://evil.example/v3/candidates/44',undefined],['https://api.catsone.com/v3/candidates/45?token=secret',undefined]] as const){vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response(null,{status:201,headers:{Location:location}})));const result=await cats.getAction('create_candidate')!.run({auth,propsValue:{first_name:'A',last_name:'B'}} as never) as {id?:string};expect(result.id).toBe(expected)}})
+it('validates and sends candidate pagination',async()=>{const f=vi.fn().mockImplementation(async()=>new Response('{}'));vi.stubGlobal('fetch',f);await cats.getAction('list_candidates')!.run({auth,propsValue:{page:2,per_page:100}} as never);expect(String(f.mock.calls[0][0])).toBe('https://api.catsone.com/v3/candidates?page=2&per_page=100');f.mockClear();await expect(cats.getAction('list_candidates')!.run({auth,propsValue:{per_page:101}} as never)).rejects.toThrow();expect(f).not.toHaveBeenCalled()})

@@ -1,0 +1,8 @@
+import { createAction, createPiece, PieceAuth, Property } from '@activepieces/pieces-framework'
+import { PieceCategory } from '@activepieces/shared'
+import { secretTextValue } from '../auth-helpers'
+const id = (s: string) => { if (!/^[A-Za-z0-9_-]+$/.test(s)) throw new Error('Invalid ID.'); return s }
+async function request(auth: unknown, path: string) { const r = await fetch(`https://api.leadfeeder.com/v1/${path}`, { redirect: 'manual', headers: { 'X-Api-Key': secretTextValue(auth), Accept: 'application/json' } }); if (!r.ok) throw new Error(`Leadfeeder request failed (${r.status}).`); return r.json() }
+const accounts = createAction({ name: 'list_accounts', displayName: 'List Accounts', description: 'List accessible Leadfeeder accounts.', requireAuth: true, props: {}, async run(c) { return request(c.auth, 'accounts') } })
+const company = createAction({ name: 'get_company', displayName: 'Get Company', description: 'Retrieve a company in an account.', requireAuth: true, props: { account_id: Property.ShortText({ displayName: 'Account ID', required: true }), company_id: Property.ShortText({ displayName: 'Company ID', required: true }) }, async run(c) { const p = c.propsValue; return request(c.auth, `companies/${id(p.company_id)}?${new URLSearchParams({ account_id: p.account_id })}`) } })
+export const leadfeeder = createPiece({ displayName: 'Leadfeeder', description: 'Read Leadfeeder account and company data.', logoUrl: 'https://weavz.io/integrations/leadfeeder.svg', authors: [], categories: [PieceCategory.MARKETING], auth: PieceAuth.SecretText({ displayName: 'API Key', required: true }), actions: [accounts, company], triggers: [] })

@@ -1,0 +1,8 @@
+import { afterEach, expect, it, vi } from 'vitest'
+import { rosetteTextAnalytics } from '../../../packages/core/src/integrations/rosette-text-analytics'
+const auth = { type: 'SECRET_TEXT', secret_text: 'private-key' }
+const run = (action: string, content: string) => rosetteTextAnalytics.getAction(action)!.run({ auth, propsValue: { content } } as never)
+afterEach(() => vi.unstubAllGlobals())
+it.each([['detect_language', 'language'], ['extract_entities', 'entities'], ['analyze_sentiment', 'sentiment']])('sends %s to documented endpoint without exposing the API key', async (action, endpoint) => { const fetcher = vi.fn().mockResolvedValue(new Response('{"value":"private-key"}')); vi.stubGlobal('fetch', fetcher); expect(await run(action, 'Hello world')).toEqual({ value: '[redacted]' }); expect(fetcher).toHaveBeenCalledWith(`https://analytics.babelstreet.com/rest/v1/${endpoint}`, expect.objectContaining({ method: 'POST', redirect: 'manual', headers: expect.objectContaining({ 'X-BabelStreetAPI-Key': 'private-key' }), body: '{"content":"Hello world"}' })) })
+it('rejects empty and excessive text before fetching', async () => { const fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher); await expect(run('detect_language', ' ')).rejects.toThrow('Provide text'); await expect(run('extract_entities', 'x'.repeat(100001))).rejects.toThrow('Provide text'); expect(fetcher).not.toHaveBeenCalled() })
+it('rejects redirects without forwarding credentials', async () => { const fetcher = vi.fn().mockResolvedValue(new Response(null, { status: 302, headers: { Location: 'https://evil.invalid' } })); vi.stubGlobal('fetch', fetcher); await expect(run('detect_language', 'text')).rejects.toThrow('(302)'); expect(fetcher).toHaveBeenCalledTimes(1) })

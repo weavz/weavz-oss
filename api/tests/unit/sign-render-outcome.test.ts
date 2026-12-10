@@ -1,0 +1,8 @@
+import { afterEach,describe,expect,it,vi } from 'vitest'
+import { shotstack } from '../../../packages/core/src/integrations/shotstack'
+import { signwell } from '../../../packages/core/src/integrations/signwell'
+import { signaturely } from '../../../packages/core/src/integrations/signaturely'
+const auth={type:'SECRET_TEXT',secret_text:'key'}, id='12345678-1234-1234-1234-123456789abc'
+const cases=[['Shotstack',()=>shotstack.getAction('render_edit')!.run({auth,propsValue:{environment:'stage',edit:{a:1}}} as never),()=>shotstack.getAction('get_render')!.run({auth,propsValue:{environment:'stage',render_id:id}} as never)],['SignWell',()=>signwell.getAction('create_draft')!.run({auth,propsValue:{template_id:id,placeholder:'R',name:'Ada',email:'a@example.com'}} as never),()=>signwell.getAction('get_document')!.run({auth,propsValue:{document_id:id}} as never)],['Signaturely',()=>signaturely.getAction('create_signing_request')!.run({auth,propsValue:{template_id:id,title:'T',role:'R',name:'Ada',email:'a@example.com'}} as never),()=>signaturely.getAction('get_user')!.run({auth,propsValue:{}} as never)]] as const
+afterEach(()=>vi.unstubAllGlobals())
+describe('ambiguous mutations',()=>{it.each(cases)('%s returns unknown on lost writes and errors on lost reads',async(_name,write,read)=>{vi.stubGlobal('fetch',vi.fn().mockRejectedValue(new Error('sensitive detail')));const r=await write();expect(r).toMatchObject({status:'unknown',message:expect.stringContaining('before retrying')});expect(JSON.stringify(r)).not.toContain('sensitive');await expect(read()).rejects.toThrow('request failed')})})

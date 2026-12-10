@@ -1,0 +1,43 @@
+# ── Wrangler Dev Vars ─────────────────────────────────────────────────
+# Copy to .dev.vars (gitignored) for wrangler dev local mode
+#
+# These override wrangler.jsonc vars during local development.
+# Non-sensitive vars can also go in wrangler.jsonc "vars" section.
+# ──────────────────────────────────────────────────────────────────────
+
+# Required
+ENCRYPTION_KEY=12345678901234567890123456789012
+BETTER_AUTH_SECRET=change-me-to-a-random-secret
+
+# Auth (optional)
+# SERVICE_KEY=your-service-key
+
+# Social Login (optional)
+# GITHUB_CLIENT_ID=
+# GITHUB_CLIENT_SECRET=
+# GOOGLE_CLIENT_ID=
+# GOOGLE_CLIENT_SECRET=
+
+# Stripe (optional — omit for unlimited mode)
+# STRIPE_SECRET_KEY=sk_test_...
+# STRIPE_WEBHOOK_SECRET=whsec_...
+# STRIPE_PRICE_ID_PRO=price_...
+# STRIPE_PRICE_ID_PRO_ANNUAL=price_...
+# STRIPE_PRICE_ID_TEAM=price_...
+# STRIPE_PRICE_ID_TEAM_ANNUAL=price_...
+# STRIPE_PRICE_ID_SCALE=price_...
+# STRIPE_PRICE_ID_SCALE_ANNUAL=price_...
+
+# Sandbox Worker (optional)
+# SANDBOX_WORKER_URL=http://localhost:8788
+# SANDBOX_WORKER_SECRET=local-dev-secret
+
+# Platform OAuth (optional — see .env.example for full list)
+# PIECE_OAUTH_GOOGLE_WORKSPACE_CLIENT_ID=
+# PIECE_OAUTH_GOOGLE_WORKSPACE_CLIENT_SECRET=
+# PIECE_OAUTH_GOOGLE_DRIVE_CLIENT_ID=
+# PIECE_OAUTH_GOOGLE_DRIVE_CLIENT_SECRET=
+# PIECE_OAUTH_MICROSOFT_365_CLIENT_ID=
+# PIECE_OAUTH_MICROSOFT_365_CLIENT_SECRET=
+# PIECE_OAUTH_SLACK_CLIENT_ID=
+# PIECE_OAUTH_SLACK_CLIENT_SECRET=

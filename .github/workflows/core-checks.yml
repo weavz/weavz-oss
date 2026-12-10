@@ -1,0 +1,51 @@
+name: Weavz core checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - release-ci
+      - 'release-ci-*'
+
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22.22.3'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:release:core
+      - name: Build the dashboard
+        run: npm run build --workspace=dashboard
+        env:
+          VITE_API_URL: ''
+      - name: Validate the Docker Compose manifest
+        shell: bash
+        run: |
+          set -eu
+          for key in POSTGRES_PASSWORD ENCRYPTION_KEY BETTER_AUTH_SECRET STORAGE_ACCESS_KEY_ID STORAGE_SECRET_ACCESS_KEY; do
+            export "$key=$(openssl rand -hex 32)"
+          done
+          docker compose config --quiet
+
+  compose-smoke:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build and exercise a disposable Compose stack
+        run: bash scripts/smoke-compose.sh

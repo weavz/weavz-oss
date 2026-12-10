@@ -1,0 +1,1 @@
+export const LOCAL_COMPUTER_RUNNER_TOKEN_PREFIX = 'clt_'

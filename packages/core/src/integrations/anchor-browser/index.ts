@@ -1,0 +1,14 @@
+import { createAction, createPiece, PieceAuth, Property } from '@activepieces/pieces-framework'
+import { PieceCategory } from '@activepieces/shared'
+import { secretTextValue } from '../auth-helpers'
+type Json=Record<string,unknown>
+async function request(auth:unknown,path:string,method='GET',body?:unknown){const res=await fetch(`https://api.anchorbrowser.io/v1${path}`,{method,headers:{'anchor-api-key':secretTextValue(auth),Accept:'application/json',...(body===undefined?{}:{'Content-Type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)}), redirect: 'manual' });; if (res.status >= 300 && res.status < 400) throw new Error('Provider request redirected.');const text=await res.text();if(!res.ok)throw new Error(`Anchor Browser API error (${res.status}): ${text}`);if(!text)return {success:true};try{return JSON.parse(text)}catch{throw new Error('Anchor Browser returned invalid JSON.')}}
+function sid(v:unknown){if(typeof v!=='string'||!v.trim())throw new Error('Session ID is required.');return encodeURIComponent(v.trim())}
+const sessionId=()=>Property.ShortText({displayName:'Session ID',required:true})
+const create=createAction({name:'create_session',displayName:'Create Browser Session',description:'Create a browser session. Returned connection URLs grant access; keep them private. Sessions consume provider resources.',requireAuth:true,props:{settings:Property.Json({displayName:'Session Settings',description:'Optional browser and session configuration object, per Anchor Browser API.',required:false})},async run(c){const p=c.propsValue as Json;if(p.settings!==undefined&&(!p.settings||typeof p.settings!=='object'||Array.isArray(p.settings)))throw new Error('Session settings must be an object.');return request(c.auth,'/sessions','POST',p.settings??{})}})
+const all=createAction({name:'list_sessions',displayName:'List Sessions',description:'List current session statuses.',requireAuth:true,props:{},async run(c){return request(c.auth,'/sessions/all/status')}})
+function sessionAction(name:string,label:string,suffix:string,method='GET'){return createAction({name,displayName:label,description:`${label} by session ID.`,requireAuth:true,props:{session_id:sessionId()},async run(c){return request(c.auth,`/sessions/${sid((c.propsValue as Json).session_id)}${suffix}`,method)}})}
+const get=sessionAction('get_session','Get Browser Session','')
+const end=sessionAction('end_session','End Browser Session','','DELETE')
+const pages=sessionAction('list_session_pages','List Browser Session Pages','/pages')
+export const anchorBrowser=createPiece({displayName:'Anchor Browser',description:'Create and manage cloud browser sessions.',logoUrl:'https://weavz.io/integrations/anchor-browser.svg',authors:[],categories:[PieceCategory.DEVELOPER_TOOLS],auth:PieceAuth.SecretText({displayName:'API Key',required:true}),actions:[create,all,get,end,pages],triggers:[]})

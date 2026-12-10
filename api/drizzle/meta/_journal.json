@@ -1,0 +1,356 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1771293446383,
+      "tag": "0000_freezing_nicolaos",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1771331878645,
+      "tag": "0001_purple_white_queen",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1771337249954,
+      "tag": "0002_acoustic_stardust",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1771348716795,
+      "tag": "0003_melodic_blink",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1771367025996,
+      "tag": "0004_classy_old_lace",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1778372991242,
+      "tag": "0005_wooden_cerise",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1778453331651,
+      "tag": "0006_bored_hiroim",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1778613000000,
+      "tag": "0007_sandbox_instances",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1778616000000,
+      "tag": "0008_waitlist_entries",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1778620000000,
+      "tag": "0009_oauth_app_selection",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1778720000000,
+      "tag": "0010_trigger_input_partials",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1778730000000,
+      "tag": "0011_oauth_app_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1778740000000,
+      "tag": "0012_mcp_oauth_auth_mode",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1778751613695,
+      "tag": "0013_strange_hex",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1778759609642,
+      "tag": "0014_awesome_jetstream",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1778767700330,
+      "tag": "0015_approval-timeout-observability",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1778975923526,
+      "tag": "0016_gigantic_manta",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1779058800000,
+      "tag": "0017_approval_access_modes",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1779062400000,
+      "tag": "0018_workspace_integration_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1780592000000,
+      "tag": "0019_mcp_server_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1780669460000,
+      "tag": "0020_mcp_connector_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1781208725329,
+      "tag": "0021_silly_lady_bullseye",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1781268265977,
+      "tag": "0022_serious_sandman",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1781610570982,
+      "tag": "0023_glamorous_ares",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1781644997695,
+      "tag": "0024_great_owl",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1781686162377,
+      "tag": "0025_local_computer_control",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1781711912410,
+      "tag": "0026_abandoned_darkstar",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1781715559826,
+      "tag": "0027_tiresome_onslaught",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1781769600000,
+      "tag": "0028_local_browser_extension",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1781870500690,
+      "tag": "0029_romantic_salo",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1781917119038,
+      "tag": "0030_neat_mephisto",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1781973833573,
+      "tag": "0031_local_computer_control_slugs",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1781988000000,
+      "tag": "0032_integration_wave2_auth_methods",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1781992000000,
+      "tag": "0033_integration_wave3_auth_methods",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1781996000000,
+      "tag": "0034_integration_wave4_auth_methods",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1782046800000,
+      "tag": "0035_integration_wave5_auth_methods",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1782050400000,
+      "tag": "0036_integration_wave6_auth_methods",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1782054000000,
+      "tag": "0037_integration_wave7_auth_methods",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1782064800000,
+      "tag": "0038_integration_wave8_auth_methods",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1782072000000,
+      "tag": "0039_integration_wave9_auth_methods",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1782093601000,
+      "tag": "0040_integration_wave10_auth_methods",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1782135000000,
+      "tag": "0041_integration_wave11_auth_methods",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1782227408000,
+      "tag": "0042_clockify_custom_auth_method",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1794624866929,
+      "tag": "0043_product_skills",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1794624867562,
+      "tag": "0044_connect_session_strategy",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1794703543097,
+      "tag": "0045_mcp_workspaces",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1794705291661,
+      "tag": "0046_mcp_workspace_legacy_setup",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1794741889012,
+      "tag": "0047_product_lifecycle_emails",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1794861394531,
+      "tag": "0048_shared_wave_auth_methods",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1794862823813,
+      "tag": "0049_develop_sync_auth_methods",
+      "breakpoints": true
+    }
+  ]
+}

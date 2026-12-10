@@ -1,0 +1,7 @@
+import { createAction, createPiece, PieceAuth, Property } from '@activepieces/pieces-framework'
+import { PieceCategory } from '@activepieces/shared'
+import { secretTextValue } from '../auth-helpers'
+async function req(auth:unknown,path:string,body:unknown){const r=await fetch(`https://api.contactout.com/v1${path}`,{method:'POST',headers:{token:secretTextValue(auth),Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(`ContactOut error (${r.status})`);return r.json()}
+const enrich=createAction({name:'enrich_person',displayName:'Enrich Person by Email',description:'Find a profile by email; provider charges may apply.',requireAuth:true,props:{email:Property.ShortText({displayName:'Email',required:true})},async run(c){return req(c.auth,'/people/enrich',{email:c.propsValue.email})}})
+const count=createAction({name:'count_people',displayName:'Count People by Job Title',description:'Count matching profiles without revealing contact information; requires paid API access.',requireAuth:true,props:{job_title:Property.ShortText({displayName:'Job Title',required:true})},async run(c){return req(c.auth,'/people/count',{job_title:[c.propsValue.job_title]})}})
+export const contactout=createPiece({displayName:'ContactOut',description:'Enrich and search professional profiles.',logoUrl:'https://weavz.io/integrations/contactout.svg',authors:[],categories:[PieceCategory.PRODUCTIVITY],auth:PieceAuth.SecretText({displayName:'API Token',required:true}),actions:[enrich,count],triggers:[]})

@@ -1,0 +1,13 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { nutrientDws } from '../../../packages/core/src/integrations/nutrient-dws'
+const original=globalThis.fetch
+const actions=nutrientDws._actions as Record<string,{run:(ctx:any)=>Promise<any>}>
+const auth={type:'SECRET_TEXT',secret_text:'key'}
+afterEach(()=>{globalThis.fetch=original;vi.restoreAllMocks()})
+describe('Nutrient DWS',()=>{
+ it('submits HTML as a multipart file and stores the PDF with MIME type',async()=>{const f=vi.fn().mockResolvedValue(new Response('%PDF-1.4',{headers:{'content-type':'application/pdf'}}));globalThis.fetch=f;const write=vi.fn().mockResolvedValue({id:'file'});const out=await actions.generate_pdf_from_html.run({auth,propsValue:{html:'<p>Hello</p>'},files:{write}});const [url,init]=f.mock.calls[0];expect(url).toBe('https://api.nutrient.io/processor/generate_pdf');expect(init.headers.Authorization).toBe('Bearer key');expect(init.redirect).toBe('manual');expect(init.body.get('html').name).toBe('index.html');expect(write.mock.calls[0][0].contentType).toBe('application/pdf');expect(out.sizeBytes).toBe(8)})
+ it('enforces the output limit without a content length',async()=>{globalThis.fetch=vi.fn().mockResolvedValue(new Response(new Uint8Array(11*1024*1024),{headers:{'content-type':'application/pdf'}}));const write=vi.fn();await expect(actions.generate_pdf_from_html.run({auth,propsValue:{html:'x'},files:{write}})).rejects.toThrow('10 MiB');expect(write).not.toHaveBeenCalled()})
+ it('cancels response streams rejected before reading',async()=>{for(const headers of [{'content-type':'text/html'},{'content-type':'application/pdf','content-length':String(11*1024*1024)}]){const cancel=vi.fn();const body=new ReadableStream({cancel});globalThis.fetch=vi.fn().mockResolvedValue(new Response(body,{headers}));const write=vi.fn();await expect(actions.generate_pdf_from_html.run({auth,propsValue:{html:'x'},files:{write}})).rejects.toThrow();expect(cancel).toHaveBeenCalledOnce();expect(write).not.toHaveBeenCalled()}})
+ it('cancels provider error responses',async()=>{const cancel=vi.fn();globalThis.fetch=vi.fn().mockResolvedValue(new Response(new ReadableStream({cancel}),{status:400}));await expect(actions.generate_pdf_from_html.run({auth,propsValue:{html:'x'},files:{write:vi.fn()}})).rejects.toThrow('400');expect(cancel).toHaveBeenCalledOnce()})
+ it('rejects a PDF exceeding the declared limit before buffering',async()=>{globalThis.fetch=vi.fn().mockResolvedValue(new Response('x',{headers:{'content-type':'application/pdf','content-length':String(11*1024*1024)}}));await expect(actions.generate_pdf_from_html.run({auth,propsValue:{html:'x'},files:{write:vi.fn()}})).rejects.toThrow('10 MiB')})
+})

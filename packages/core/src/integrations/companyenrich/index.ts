@@ -1,0 +1,5 @@
+import { createAction, createPiece, PieceAuth, Property } from '@activepieces/pieces-framework'
+import { PieceCategory } from '@activepieces/shared'
+import { secretTextValue } from '../auth-helpers'
+const enrich=createAction({name:'enrich_company',displayName:'Enrich Company',description:'Retrieve a company profile by domain; consumes credits when a company is found.',requireAuth:true,props:{domain:Property.ShortText({displayName:'Domain',required:true})},async run(c){const u=new URL('https://api.companyenrich.com/v2/companies/enrich');u.searchParams.set('domain',c.propsValue.domain);const r=await fetch(u.toString(),{headers:{Authorization:`Bearer ${secretTextValue(c.auth)}`,Accept:'application/json'}});if(!r.ok)throw new Error(`CompanyEnrich error (${r.status})`);return r.json()}})
+export const companyenrich=createPiece({displayName:'CompanyEnrich',description:'Enrich company profiles.',logoUrl:'https://weavz.io/integrations/companyenrich.svg',authors:[],categories:[PieceCategory.PRODUCTIVITY],auth:PieceAuth.SecretText({displayName:'API Token',required:true}),actions:[enrich],triggers:[]})

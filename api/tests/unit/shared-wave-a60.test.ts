@@ -1,0 +1,12 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { zigpoll } from '../../../packages/core/src/integrations/zigpoll'
+import { zylvie } from '../../../packages/core/src/integrations/zylvie'
+const auth = { type: 'SECRET_TEXT', secret_text: 'key' }, original = globalThis.fetch
+afterEach(() => { globalThis.fetch = original; vi.restoreAllMocks() })
+describe('Zigpoll and Zylvie', () => {
+  it('sends Zigpoll key and documented poll request', async () => { const f = vi.fn().mockResolvedValue(new Response('{"_id":"poll1"}')); globalThis.fetch = f; await (zigpoll as any)._actions.create_poll.run({ auth, propsValue: { account: 'acct1', title: 'Survey' } }); expect(f.mock.calls[0][0]).toBe('https://v1.zigpoll.com/poll'); expect(f.mock.calls[0][1].headers.Authorization).toBe('key'); expect(JSON.parse(f.mock.calls[0][1].body)).toEqual({ accountId: 'acct1', title: 'Survey' }) })
+  it('bounds survey response requests and URL encodes cursor', async () => { const f = vi.fn().mockResolvedValue(new Response('{}')); globalThis.fetch = f; await (zigpoll as any)._actions.list_responses.run({ auth, propsValue: { id: 'poll1', limit: 20, cursor: 'a&b' } }); expect(f.mock.calls[0][0]).toContain('startCursor=a%26b'); await expect((zigpoll as any)._actions.list_responses.run({ auth, propsValue: { id: 'poll1', limit: 501 } })).rejects.toThrow() })
+  it('creates an explicitly inactive coupon using a stored key', async () => { const f = vi.fn().mockResolvedValue(new Response('{"id":"1"}')); globalThis.fetch = f; await (zylvie as any)._actions.create_coupon.run({ auth, propsValue: { code: 'SAVE', type: 'percentage', amount: 20 } }); expect(f.mock.calls[0][1].headers.Authorization).toBe('Bearer key'); expect(JSON.parse(f.mock.calls[0][1].body)).toEqual({ code: 'SAVE', type: 'percentage', amount: 20, is_storewide: true, is_live: false }) })
+  it('rejects an invalid discount before network', async () => { globalThis.fetch = vi.fn(); await expect((zylvie as any)._actions.create_coupon.run({ auth, propsValue: { code: 'SAVE', type: 'percentage', amount: 101 } })).rejects.toThrow(); expect(globalThis.fetch).not.toHaveBeenCalled() })
+  it.each([zigpoll, zylvie])('rejects redirects before reading body', async piece => { const r = new Response(null, { status: 302 }), j = vi.spyOn(r, 'json'); globalThis.fetch = vi.fn().mockResolvedValue(r); const name = piece === zigpoll ? 'get_poll' : 'get_account'; await expect((piece as any)._actions[name].run({ auth, propsValue: { id: 'poll1' } })).rejects.toThrow('302'); expect(j).not.toHaveBeenCalled() })
+})

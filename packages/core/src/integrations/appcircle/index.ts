@@ -1,0 +1,27 @@
+import { createAction, createPiece, PieceAuth, Property } from '@activepieces/pieces-framework'
+import { PieceCategory } from '@activepieces/shared'
+import { secretTextValue } from '../auth-helpers'
+type P = Record<string, unknown>
+async function call(auth: unknown, path: string, method = 'GET', body?: unknown, query?: P) {
+  const tokenResponse = await fetch('https://auth.appcircle.io/auth/v3/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' }, body: new URLSearchParams({ personalAccessKey: secretTextValue(auth) }).toString() , redirect: 'manual' }); if (tokenResponse.status >= 300 && tokenResponse.status < 400) throw new Error('Provider request redirected.');
+  if (!tokenResponse.ok) throw new Error(`Appcircle authentication failed (${tokenResponse.status}).`)
+  const token = await tokenResponse.json() as { access_token?: unknown }
+  if (typeof token.access_token !== 'string' || !token.access_token) throw new Error('Appcircle authentication returned no access token.')
+  const url = new URL(`https://api.appcircle.io/build${path}`)
+  for (const [k, v] of Object.entries(query || {})) if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v))
+  const response = await fetch(url.toString(), { method, headers: { Authorization: `Bearer ${token.access_token}`, Accept: 'application/json', ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) }, ...(body !== undefined ? { body: JSON.stringify(body) } : {}) , redirect: 'manual' }); if (response.status >= 300 && response.status < 400) throw new Error('Provider request redirected.');
+  if (!response.ok) throw new Error(`Appcircle request failed (${response.status}).`)
+  const text = await response.text()
+  if (!text) return { success: true }
+  try { return JSON.parse(text) } catch { return text }
+}
+const short = (displayName: string, required = false) => Property.ShortText({ displayName, required })
+const segment = (id: unknown) => { if (typeof id !== 'string' || !id.trim()) throw new Error('Resource ID is required.'); return encodeURIComponent(id) }
+const listProfiles = createAction({ name: 'list_build_profiles', displayName: 'List Build Profiles', description: 'List and search build profiles.', requireAuth: true, props: { search: short('Search'), Page: Property.Number({ displayName: 'Page', required: false }), Size: Property.Number({ displayName: 'Page Size', required: false }) }, async run(c) { return call(c.auth, '/v2/profiles', 'GET', undefined, c.propsValue) } })
+const getProfile = createAction({ name: 'get_build_profile', displayName: 'Get Build Profile', description: 'Get a build profile.', requireAuth: true, props: { profile_id: short('Profile ID', true) }, async run(c) { return call(c.auth, `/v2/profiles/${segment(c.propsValue.profile_id)}`) } })
+const updateProfile = createAction({ name: 'update_build_profile', displayName: 'Update Build Profile', description: 'Rename or pin a build profile.', requireAuth: true, props: { profile_id: short('Profile ID', true), name: short('Name'), pinned: Property.Checkbox({ displayName: 'Pinned', required: false }) }, async run(c) { const p = c.propsValue; return call(c.auth, `/v2/profiles/${segment(p.profile_id)}`, 'PATCH', Object.fromEntries(Object.entries({ name: p.name, pinned: p.pinned }).filter(([,v]) => v !== undefined && v !== null))) } })
+const deleteProfile = createAction({ name: 'delete_build_profile', displayName: 'Delete Build Profile', description: 'Delete a build profile by ID.', requireAuth: true, props: { profile_id: short('Profile ID', true) }, async run(c) { return call(c.auth, `/v2/profiles/${segment(c.propsValue.profile_id)}`, 'DELETE') } })
+const listCommits = createAction({ name: 'list_commits', displayName: 'List Commits', description: 'List commits by profile and branch.', requireAuth: true, props: { profileId: short('Profile ID', true), branchId: short('Branch ID', true), Page: Property.Number({ displayName: 'Page', required: false }), Size: Property.Number({ displayName: 'Page Size', required: false }) }, async run(c) { return call(c.auth, '/v2/commits', 'GET', undefined, c.propsValue) } })
+const startBuild = createAction({ name: 'start_build', displayName: 'Start Build', description: 'Start a build for a commit using its last or default workflow.', requireAuth: true, props: { commit_id: short('Commit ID', true), configuration_id: short('Configuration ID') }, async run(c) { return call(c.auth, `/v3/commits/${segment(c.propsValue.commit_id)}/build`, 'POST', undefined, { configurationId: c.propsValue.configuration_id }) } })
+const status = createAction({ name: 'get_build_status', displayName: 'Get Build Status', description: 'Get status of a commit build.', requireAuth: true, props: { commit_id: short('Commit ID', true), build_id: short('Build ID', true) }, async run(c) { return call(c.auth, `/v2/commits/${segment(c.propsValue.commit_id)}/builds/${segment(c.propsValue.build_id)}/status`) } })
+export const appcircle = createPiece({ displayName: 'Appcircle', description: 'Manage build profiles and start mobile CI/CD builds.', logoUrl: 'https://weavz.io/integrations/appcircle.svg', authors: [], categories: [PieceCategory.DEVELOPER_TOOLS], auth: PieceAuth.SecretText({ displayName: 'Personal Access Key', description: 'An organization personal access key; Appcircle exchanges it for a temporary token.', required: true }), actions: [listProfiles, getProfile, updateProfile, deleteProfile, listCommits, startBuild, status], triggers: [] })

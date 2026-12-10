@@ -1,0 +1,8 @@
+import { afterEach,expect,it,vi } from 'vitest'
+import { rocketreach } from '../../../packages/core/src/integrations/rocketreach'
+const auth={type:'SECRET_TEXT',secret_text:'private-key'}
+const run=(action:string,propsValue:object)=>rocketreach.getAction(action)!.run({auth,propsValue} as never)
+afterEach(()=>vi.unstubAllGlobals())
+it.each([['search_people','universal/person/search','company_domain'],['search_companies','universal/company/search','domain']])('uses bounded documented search query for %s',async(action,path,field)=>{const f=vi.fn().mockResolvedValue(new Response('{"results":[]}'));vi.stubGlobal('fetch',f);await run(action,{domain:'example.org'});expect(f).toHaveBeenCalledWith(`https://api.rocketreach.co/api/v2/${path}`,expect.objectContaining({method:'POST',redirect:'manual',headers:expect.objectContaining({'Api-Key':'private-key'}),body:JSON.stringify({query:{[field]:['example.org']},start:1,page_size:25})}))})
+it('sends email in JSON body and redacts echoed key',async()=>{const f=vi.fn().mockResolvedValue(new Response('{"status":"valid","debug":"private-key"}'));vi.stubGlobal('fetch',f);expect(await run('verify_email',{email:'a@example.org'})).toEqual({status:'valid',debug:'[redacted]'});expect(f.mock.calls[0][1].body).toBe('{"email":"a@example.org"}')})
+it('rejects invalid input and redirects',async()=>{const f=vi.fn().mockResolvedValue(new Response(null,{status:302,headers:{Location:'https://evil.invalid'}}));vi.stubGlobal('fetch',f);await expect(run('search_people',{domain:'https://example.org'})).rejects.toThrow('domain');expect(f).not.toHaveBeenCalled();await expect(run('verify_email',{email:'a@example.org'})).rejects.toThrow('(302)');expect(f).toHaveBeenCalledTimes(1)})

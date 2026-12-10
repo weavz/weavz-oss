@@ -1,0 +1,19 @@
+import { createAction, createPiece, PieceAuth, Property } from '@activepieces/pieces-framework'
+import { PieceCategory } from '@activepieces/shared'
+import { secretTextValue } from '../auth-helpers'
+
+type Body = Record<string, unknown>
+const text = (displayName: string, required = false) => Property.ShortText({ displayName, required })
+const id = (value: unknown) => { if (typeof value !== 'string' || !value.trim() || value === '.' || value === '..') throw new Error('Conversation ID is required.'); return encodeURIComponent(value) }
+async function request(auth: unknown, path: string, body?: Body) {
+  const response = await fetch(`https://api.chatbotkit.com/v1${path}`, { method: body ? 'POST' : 'GET', redirect: 'manual', headers: { Authorization: `Bearer ${secretTextValue(auth)}`, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) }); if (response.status >= 300 && response.status < 400) throw new Error('Provider request redirected.');
+  if (!response.ok) throw new Error(`ChatBotKit request failed (${response.status}).`)
+  return response.json()
+}
+const list = createAction({ name: 'list_conversations', displayName: 'List Conversations', description: 'List conversations using an optional pagination cursor.', requireAuth: true, props: { cursor: text('Cursor') }, async run(c) { const q = new URLSearchParams(); if (c.propsValue.cursor) q.set('cursor', c.propsValue.cursor); return request(c.auth, `/conversation/list${q.size ? `?${q}` : ''}`) } })
+const create = createAction({ name: 'create_conversation', displayName: 'Create Conversation', description: 'Create a conversation for a bot.', requireAuth: true, props: { bot_id: text('Bot ID', true) }, async run(c) { return request(c.auth, '/conversation/create', { botId: c.propsValue.bot_id }) } })
+const fetchConversation = createAction({ name: 'get_conversation', displayName: 'Get Conversation', description: 'Get a conversation.', requireAuth: true, props: { conversation_id: text('Conversation ID', true) }, async run(c) { return request(c.auth, `/conversation/${id(c.propsValue.conversation_id)}/fetch`) } })
+const messages = createAction({ name: 'list_messages', displayName: 'List Messages', description: 'List messages in a conversation.', requireAuth: true, props: { conversation_id: text('Conversation ID', true), cursor: text('Cursor') }, async run(c) { const q = new URLSearchParams(); if (c.propsValue.cursor) q.set('cursor', c.propsValue.cursor); return request(c.auth, `/conversation/${id(c.propsValue.conversation_id)}/message/list${q.size ? `?${q}` : ''}`) } })
+const complete = createAction({ name: 'complete_conversation', displayName: 'Send Message and Get Reply', description: 'Send a user message and get the bot response; uses provider credits.', requireAuth: true, props: { conversation_id: text('Conversation ID', true), message: Property.LongText({ displayName: 'Message', required: true }) }, async run(c) { return request(c.auth, `/conversation/${id(c.propsValue.conversation_id)}/complete`, { text: c.propsValue.message }) } })
+const remove = createAction({ name: 'delete_conversation', displayName: 'Delete Conversation', description: 'Permanently delete a conversation.', requireAuth: true, props: { conversation_id: text('Conversation ID', true) }, async run(c) { return request(c.auth, `/conversation/${id(c.propsValue.conversation_id)}/delete`, {}) } })
+export const chatbotkit = createPiece({ displayName: 'ChatBotKit', description: 'Manage conversations and chat with bots.', logoUrl: 'https://weavz.io/integrations/chatbotkit.svg', authors: [], categories: [PieceCategory.ARTIFICIAL_INTELLIGENCE], auth: PieceAuth.SecretText({ displayName: 'API Token', required: true }), actions: [list, create, fetchConversation, messages, complete, remove], triggers: [] })

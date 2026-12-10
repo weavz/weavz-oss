@@ -1,0 +1,10 @@
+import {afterEach,expect,it,vi} from 'vitest'
+import {mocean} from '../../../packages/core/src/integrations/mocean'
+const auth={type:'CUSTOM_AUTH',props:{apiKey:'private-key',apiSecret:'private-secret'}}
+const run=(propsValue:object,connection:unknown=auth)=>mocean.getAction('send_sms')!.run({auth:connection,propsValue} as never)
+const input={from:'Example',to:'60123456789',text:'Hello'}
+afterEach(()=>vi.unstubAllGlobals())
+it('submits one SMS with encrypted-connection credentials in form body',async()=>{const f=vi.fn().mockResolvedValue(new Response('{"messages":[{"status":0,"msgid":"m1","receiver":"60123456789"}]}'));vi.stubGlobal('fetch',f);expect(await run(input)).toEqual({message_id:'m1',status:'accepted_not_delivered'});expect(f.mock.calls[0][0]).toBe('https://rest.moceanapi.com/rest/2/sms');expect(f.mock.calls[0][1]).toMatchObject({redirect:'manual',method:'POST'});expect(f.mock.calls[0][1].body.get('mocean-api-secret')).toBe('private-secret');expect(f.mock.calls[0][1].body.get('mocean-resp-format')).toBe('json')})
+it('rejects malformed recipients or credentials before fetch',async()=>{const f=vi.fn();vi.stubGlobal('fetch',f);await expect(run({...input,to:'1,2'})).rejects.toThrow('recipient');await expect(run(input,{type:'CUSTOM_AUTH',props:{apiKey:'x',apiSecret:''}})).rejects.toThrow('connection');expect(f).not.toHaveBeenCalled()})
+it('does not misreport errors, malformed results or redirects as delivered',async()=>{const f=vi.fn().mockResolvedValueOnce(new Response('{"messages":[{"status":1,"err_msg":"private-secret"}]}')).mockResolvedValueOnce(new Response('{}')).mockResolvedValueOnce(new Response(null,{status:302,headers:{Location:'https://evil.invalid'}}));vi.stubGlobal('fetch',f);await expect(run(input)).rejects.toThrow('did not confirm');await expect(run(input)).rejects.toThrow('outcome unknown');await expect(run(input)).rejects.toThrow('(302)');expect(f).toHaveBeenCalledTimes(3)})
+it('rejects an empty status even if a message ID is present',async()=>{vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response('{"messages":[{"status":"","msgid":"m1"}]}')));await expect(run(input)).rejects.toThrow('did not confirm')})

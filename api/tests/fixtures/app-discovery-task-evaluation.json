@@ -1,0 +1,22 @@
+[
+  { "query": "Gmail", "relevant": ["gmail"] },
+  { "query": "Google Drive", "relevant": ["google-drive"] },
+  { "query": "GitHub", "relevant": ["github"] },
+  { "query": "Notion", "relevant": ["notion"] },
+  { "query": "email inbox", "relevant": ["gmail", "microsoft-outlook"] },
+  { "query": "find my emails", "relevant": ["gmail", "microsoft-outlook"] },
+  { "query": "send a message by email", "relevant": ["gmail", "microsoft-outlook"] },
+  { "query": "search my documents", "relevant": ["google-drive", "notion"] },
+  { "query": "find a file in drive", "relevant": ["google-drive"] },
+  { "query": "create a support ticket", "relevant": ["jira-cloud", "linear"] },
+  { "query": "create a bug report", "relevant": ["jira-cloud", "linear"] },
+  { "query": "open an issue", "relevant": ["jira-cloud", "linear", "github"] },
+  { "query": "list my files", "relevant": ["storage", "google-drive"] },
+  { "query": "read a file", "relevant": ["storage", "google-drive"] },
+  { "query": "delete a file", "relevant": ["storage", "google-drive"] },
+  { "query": "key value store", "relevant": ["kv-store"] },
+  { "query": "store a key value pair", "relevant": ["kv-store"] },
+  { "query": "find a slack message", "relevant": ["slack"] },
+  { "query": "calendar events", "relevant": ["google-calendar"] },
+  { "query": "nonexistent example app xyzzy", "relevant": [] }
+]
