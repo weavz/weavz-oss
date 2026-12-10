@@ -6,7 +6,7 @@ Deploy the API gateway, execution Worker, and integration Worker together from a
 
 ## Prepare PostgreSQL and Cloudflare
 
-You need Node.js 22, npm, a Cloudflare account with Workers access, and an operator-owned PostgreSQL database. Use PostgreSQL 16 or a version you have smoke-tested. A disposable Neon database works for a test and expires automatically unless claimed. Use a direct TLS connection for the Hyperdrive origin.
+You need Node.js 22, npm, a Cloudflare account with Workers access, and an operator-owned PostgreSQL database. Start with PostgreSQL 16. A disposable Neon database works for a test and expires automatically unless claimed. Use a direct TLS connection for the Hyperdrive origin.
 
 ```sh
 npm ci
@@ -66,7 +66,7 @@ npx wrangler deploy -c .wrangler/weavz/execution.json --secrets-file /path/to/ex
 npx wrangler deploy -c .wrangler/weavz/api-gateway.json
 ```
 
-Deploy enabled shards before execution with their share of the secrets. The generated Workers have public and preview routes disabled. For a private test, access the gateway through a service binding or configure restricted ingress first. When you need an external endpoint, route the selected hostname to the gateway only. For webhook callbacks hosted on another Worker in the same account, validate routing separately. The same-account test used the execution Worker's `global_fetch_strictly_public` compatibility flag.
+Deploy enabled shards before execution with their share of the secrets. The generated Workers have public and preview routes disabled. For a private test, access the gateway through a service binding or configure restricted ingress first. When you need an external endpoint, route the selected hostname to the gateway only. For webhook callbacks hosted on another Worker in the same account, validate routing separately. See the execution Worker configuration for the `global_fetch_strictly_public` compatibility flag.
 
 ## Dashboard and operations
 

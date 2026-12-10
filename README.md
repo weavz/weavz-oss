@@ -23,7 +23,7 @@ The dashboard and API share an origin in the Docker deployment. PostgreSQL store
 
 ## Self-host Weavz with Docker Compose
 
-**Prerequisites:** Git, OpenSSL, Docker Engine with Compose v2 (or Docker Desktop with Compose). You do not need a host Node.js or Python install to run the Compose stack. Use a Linux test host for release validation. Running from source outside Docker requires Node.js 22.13+ and npm 10.8+.
+**Prerequisites:** Git, OpenSSL, Docker Engine with Compose v2 (or Docker Desktop with Compose). You do not need a host Node.js or Python install to run the Compose stack. Running from source outside Docker requires Node.js 22.13+ and npm 10.8+.
 
 Clone the repository and generate local credentials.
 
@@ -74,18 +74,18 @@ This quickstart validates local MCP connectivity. It does not require signing in
 - **I want to self-host MCP tools for an AI agent.** Use Docker Compose and start with the built-in Storage integration. This verifies tool discovery and a file write/read round trip without a third-party account.
 - **I want a human to approve a sensitive tool call.** Configure an approval policy. A matching call returns `approval_required`; once approved, retry the original call as documented in [human approval for MCP tools](docs/mcp-tool-approvals.md).
 - **I need access from a backend rather than an agent.** Use the [REST API and SDKs](#api-and-sdks) with a workspace API key kept on your backend.
-- **I need a specific provider or deployment target.** See [what self-hosting supports](docs/self-hosted-mcp.md) and check the [release limitations](docs/release-readiness.md) before relying on it in production.
+- **I need a specific provider or deployment target.** See [what self-hosting supports](docs/self-hosted-mcp.md) and check the [deployment guidance](docs/release-readiness.md) before relying on it in production.
 
 ## Deployment and support
 
-| Deployment | Guide | Verification scope |
+| Deployment | Guide | What to expect |
 | --- | --- | --- |
-| **Docker Compose and Linux VM** | [Docker runbook](DEPLOYMENT.md) and [Linux VM](docs/deploy/linux-vm.md) | Docker-first release path. The Linux ARM64 core workflow was previously verified, including persistence across an app restart. |
-| **Cloudflare Workers** | [Native Workers guide](docs/deploy/cloudflare.md) | A private core workflow previously ran through gateway, execution and integration Workers. The operator provides PostgreSQL, Hyperdrive, queues, KV, and R2. This does not verify optional lanes or every integration. |
-| **Railway** | [Railway setup](docs/deploy/railway.md) | Deployment guide; not end-to-end verified. |
-| **Render** | [Render Blueprint](docs/deploy/render.md) | Blueprint provided; not end-to-end verified. |
+| **Docker Compose and Linux VM** | [Docker runbook](DEPLOYMENT.md) and [Linux VM](docs/deploy/linux-vm.md) | The quickest way to run Weavz with its database, cache, and object store. |
+| **Cloudflare Workers** | [Native Workers guide](docs/deploy/cloudflare.md) | Worker configuration for your PostgreSQL, Hyperdrive, queues, KV, and R2. |
+| **Railway** | [Railway setup](docs/deploy/railway.md) | Build from the root Dockerfile and connect your database, cache, and object store. |
+| **Render** | [Render Blueprint](docs/deploy/render.md) | Use the Blueprint to set up the app and connect an S3-compatible bucket. |
 
-Review [release verification and limitations](docs/release-readiness.md) before distributing images or putting a deployment into production. The public core does not establish support for hosted browser/computer execution, sandbox services, or every upstream catalog integration. Validate the specific actions, triggers, providers, and target architecture your deployment depends on.
+Start with Docker Compose. For a deployment others will use, follow the [source preview and deployment guidance](docs/release-readiness.md) for HTTPS, sign-in, and backups.
 
 ## API and SDKs
 

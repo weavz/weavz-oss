@@ -17,6 +17,6 @@ An MCP client authenticates to a workspace and discovers the tools exposed to it
 
 ## What should I verify before exposing it to others?
 
-Set up HTTPS, email verification or OAuth where needed, backups and a restore procedure, and narrowly scoped credentials. Test the particular provider, actions and deployment target you intend to rely on. Docker Compose is the first release target. Cloudflare Workers has a separate deployment guide and limited prior core validation; Railway and Render are documented deployment paths, not fully validated targets.
+Set up HTTPS, email verification or OAuth where needed, backups and a restore procedure, and narrowly scoped credentials. Start with Docker Compose, or follow the guides for [Cloudflare Workers](deploy/cloudflare.md), [Railway](deploy/railway.md), and [Render](deploy/render.md). Before inviting users, try the specific actions and providers you plan to use in your environment.
 
-The self-hosted core does not establish support for every catalog integration or managed browser, computer or sandbox service. Read the [deployment runbook](../DEPLOYMENT.md), [release scope](release-readiness.md) and [security policy](../SECURITY.md).
+The self-hosted preview covers the core integration workflows. Managed browser, computer, and sandbox services are outside its scope. Read the [deployment runbook](../DEPLOYMENT.md), [source preview scope](release-readiness.md) and [security policy](../SECURITY.md).

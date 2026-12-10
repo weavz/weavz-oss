@@ -64,8 +64,7 @@ test deployment.
 
 ## Cloudflare Workers
 
-The candidate includes the existing gateway, execution, integration and
-optional shard Worker entrypoints. To create config files, provide a local JSON
+Weavz provides gateway, execution, integration and optional shard Worker entrypoints. To create config files, provide a local JSON
 input with `prefix`, `publicUrl`, `dashboardUrl`, `hyperdriveId`,
 `kvNamespaceId`, `r2Bucket` and optionally `shards` (indices 1–4). Run
 `node deploy/cloudflare/generate.mjs --input /path/input.json --output /path/new-dir`.
@@ -83,8 +82,7 @@ and encryption secrets through Wrangler secrets. Never include them in config.
 If you enable shards, give execution and the shards the same private
 `SHARD_AUTH_SECRET`. Dashboard build artifacts need a separately managed
 static origin configured with the API URL. The supplied configs cover the
-core API workflow. Native browser/computer and sandbox services are outside
-this private verification profile.
+core API workflow. Managed browser, computer, and sandbox services are outside the scope of this setup.
 
 For local testing use `--local`, a local PostgreSQL connection and separate
 Wrangler dev secrets. Use the gateway config first in a multi-config

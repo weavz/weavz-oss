@@ -19,9 +19,7 @@ The release boundary does not include the Activepieces enterprise edition.
   and built container images separately. Review the licences of the
   separately pulled Compose images separately from the Weavz source license.
 
-Historical upstream mappings and prior package reviews do not approve an
-updated file or dependency. A renewed exact-tree provenance and redistribution
-review is required before public distribution; see [release verification](release-readiness.md).
+When redistributing an artifact, include the licenses and notices for the versions and architecture in that artifact.
 
 ## OpenPGP.js in the Docker image
 

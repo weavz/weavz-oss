@@ -9,7 +9,7 @@ The Docker Compose quickstart uses built-in Storage, no external SaaS account re
 - [Self-hosted MCP](docs/self-hosted-mcp.md): Architecture, permissions and the first tool test.
 - [Human approval for MCP tools](docs/mcp-tool-approvals.md): What approval_required means and how to retry after approval.
 - [Deployment runbook](DEPLOYMENT.md): HTTPS, local configuration, persistence and verification.
-- [Release scope](docs/release-readiness.md): Verified paths, limitations and release gates.
+- [Release scope](docs/release-readiness.md): Source preview scope, deployment options and setup guidance.
 
 ## API and SDKs
 - [OpenAPI](api/openapi.yaml): Canonical REST endpoints, request and response schemas.

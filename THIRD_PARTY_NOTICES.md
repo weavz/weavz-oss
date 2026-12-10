@@ -1,6 +1,6 @@
 # Third-party notices
 
-The following upstream notices are retained for Activepieces and QuickJS. Exact dependency, asset and redistribution coverage for this candidate is under review. Other third-party software remains governed by its applicable upstream terms.
+This file preserves the upstream notices for Activepieces and QuickJS. Other dependencies remain subject to their own licenses. See [source and dependency provenance](docs/PROVENANCE.md) if you plan to distribute a build.
 
 ## Activepieces Community Edition
 
