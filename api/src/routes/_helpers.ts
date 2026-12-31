@@ -1,5 +1,6 @@
 import type { Context } from 'hono'
 import { HTTPException } from 'hono/http-exception'
+import { isApiHttpException } from '../lib/http-exception'
 import { z, type ZodError } from 'zod'
 import type { Runtime } from '@weavz/core/providers'
 import { createAuthMiddleware, type Auth, type AuthContext } from '@weavz/core/auth'
@@ -169,7 +170,7 @@ export const requireOrg = async (c: Context, next: () => Promise<void>) => {
       return runRateLimit(c, next)
     }) as unknown as () => Promise<void>)
   } catch (error) {
-    const statusCode = error instanceof HTTPException ? error.status : 500
+    const statusCode = isApiHttpException(error) ? error.status : 500
     if (runtime) {
       recordOperationSpan({
         runtime,

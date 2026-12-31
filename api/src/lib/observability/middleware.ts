@@ -1,5 +1,5 @@
 import type { Context } from 'hono'
-import { HTTPException } from 'hono/http-exception'
+import { isApiHttpException } from '../http-exception'
 import {
   createLogger,
   createObservabilityContext,
@@ -134,7 +134,7 @@ export async function observabilityMiddleware(
   } catch (error) {
     caughtError = error
     const durationMs = Date.now() - context.startedAt
-    const status = error instanceof HTTPException ? error.status : 500
+    const status = isApiHttpException(error) ? error.status : 500
     const log = status >= 500 ? logger.error : logger.warn
     log('http.request.error', {
       method: c.req.method,

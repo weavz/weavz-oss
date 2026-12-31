@@ -31,6 +31,8 @@ beforeAll(async()=>{
  const tables=[...new Map(Object.values(schema).filter(value=>is(value,PgTable)).map(table=>[getTableName(table as any),table])).values()]
  for(const table of tables)await db.execute(sql.raw(ddl(table)))
  await db.execute(sql.raw('create unique index usage_period_fixture on usage_records (org_id,period_start)'))
+ // Match the production index required by workspace tool synchronization's ON CONFLICT.
+ await db.execute(sql.raw('create unique index mcp_server_tools_server_alias_action_idx on mcp_server_tools (mcp_server_id,integration_alias,action_name)'))
  const reviewKv=createPiece({displayName:'Safe review KV',auth:PieceAuth.None(),authors:[],logoUrl:'',actions:[createAction({name:'put',displayName:'Put',requireAuth:false,props:{key:Property.ShortText({displayName:'Key',required:true}),value:Property.Json({displayName:'Value',required:true})},async run(context){safeStore.set(String(context.propsValue.key),context.propsValue.value);return{stored:true,key:context.propsValue.key,value:context.propsValue.value}}})],triggers:[]})
  registerEmbeddedIntegrations({'review-kv':reviewKv})
  await db.insert(workspaces).values({id:workspaceId,orgId,name:'Execution fixture',slug:'execution-fixture'})

@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
-import { HTTPException } from 'hono/http-exception'
+import { isApiHttpException } from './lib/http-exception'
 import type { AppBindings, AppContext } from './routes/_helpers'
 import type { Auth } from '@weavz/core/auth'
 import { preAuthRateLimit } from '@weavz/core/billing'
@@ -84,7 +84,7 @@ app.onError((err, c) => {
     })
     return withObservabilityResponseHeaders(c as any, c.json({ error: 'Invalid JSON in request body', code: 'INVALID_JSON' }, 400))
   }
-  if (err instanceof HTTPException) {
+  if (isApiHttpException(err)) {
     const code = err.status === 400 && err.message.includes('path parameter')
       ? 'VALIDATION_ERROR'
       : 'HTTP_ERROR'
@@ -147,7 +147,7 @@ app.on(['POST', 'GET'], '/api/auth/*', async (c: AppContext) => {
     const correctedReq = new Request(correctUrl, c.req.raw)
     response = await auth.handler(correctedReq)
   } catch (error) {
-    if (error instanceof HTTPException) throw error
+    if (isApiHttpException(error)) throw error
     recordAuthException(c.get('logger'), c.req.method, reqUrl.pathname)
     return c.json({ error: 'Internal server error', code: 'INTERNAL_ERROR' }, 500)
   }

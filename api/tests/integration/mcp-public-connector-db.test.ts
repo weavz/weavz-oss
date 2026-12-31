@@ -111,7 +111,8 @@ describe.skipIf(!db)('public connector at actual OAuth/HTTP/PostgreSQL boundarie
     const metadata = await app.request('/.well-known/oauth-protected-resource/mcp/weavz/openai')
     expect(await metadata.json()).toMatchObject({ resource: publicResource, scopes_supported: ['mcp:tools'] })
     expect((await db!.select().from(mcpServers))).toHaveLength(1)
-    expect((await db!.select().from(mcpServers))[0]).toMatchObject({ mode: 'CODE', isCanonical: true })
+    // OSS canonical workspaces intentionally default to Tool Mode.
+    expect((await db!.select().from(mcpServers))[0]).toMatchObject({ mode: 'TOOLS', isCanonical: true })
     const rejected = await oauth(publicResource, 'mcp:tools mcp:code')
     expect(rejected.response.status).toBe(400)
     const publicRow = (await db!.select().from(mcpOAuthTokens).where(eq(mcpOAuthTokens.tokenHash, await hashToken(publicToken.access_token))))[0]
@@ -161,7 +162,10 @@ describe.skipIf(!db)('public connector at actual OAuth/HTTP/PostgreSQL boundarie
     for (const name of ['weavz_execute', 'weavz_call_action', 'weavz_app', 'weavz_add_integration', 'payments__create_transfer', 'files__custom_api_call', 'files__list_paths']) expect((await call(name, { id: 'payments.create_transfer', code: 'return 1' })).body.error?.code).toBe(-32602)
     expect((await call('files__read_file', { path: 'a', auth: 'override' })).body.error?.code).toBe(-32602)
     const full = await protocol(fullToken, 'tools/list', {}, '/mcp/weavz')
-    expect(full.body.result.tools.map((tool: any) => tool.name)).toContain('weavz_execute')
+    const fullNames = full.body.result.tools.map((tool: any) => tool.name)
+    // The unrestricted endpoint is still Tool Mode for a newly created OSS workspace.
+    expect(fullNames).toContain('files__write_file')
+    expect(fullNames).not.toContain('weavz_execute')
   })
   it('dispatches compact tool names without changing the stored long alias', async () => {
     const [tool] = await db!.select().from(mcpServerTools).where(eq(mcpServerTools.integrationAlias, 'a'.repeat(64)))

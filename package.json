@@ -81,7 +81,7 @@
     "dev:node": "npm run dev:node --workspace=@weavz/api",
     "test:node:unit": "npm run test:unit --workspace=api",
     "test:docker:smoke": "node scripts/smoke-oss.mjs",
-    "test:release:core": "npm run test:release:dependencies && node scripts/sanitize-public-catalog.mjs --check && node scripts/check-public-source-fixtures.mjs && npm exec --workspace=api -- vitest run tests/unit/auth-keys.test.ts tests/unit/mcp-protocol.test.ts tests/unit/mcp-public-profile.test.ts tests/unit/storage-integration.test.ts tests/unit/queue-handler.test.ts tests/unit/webhook-delivery.test.ts tests/unit/public-release-catalog.test.ts tests/unit/approval-dashboard-race.test.ts tests/unit/integration-runtime-apis.test.ts tests/unit/file-inputs.test.ts",
+    "test:release:core": "npm run test:release:dependencies && node scripts/sanitize-public-catalog.mjs --check && node scripts/check-public-source-fixtures.mjs && npm exec --workspace=api -- vitest run tests/unit/auth-keys.test.ts tests/unit/auth-http-status.test.ts tests/unit/mcp-protocol.test.ts tests/unit/mcp-public-profile.test.ts tests/unit/storage-integration.test.ts tests/unit/queue-handler.test.ts tests/unit/webhook-delivery.test.ts tests/unit/public-release-catalog.test.ts tests/unit/approval-dashboard-race.test.ts tests/unit/integration-runtime-apis.test.ts tests/unit/file-inputs.test.ts",
     "test:release:dependencies": "node scripts/verify-release-dependencies.mjs"
   },
   "devDependencies": {
