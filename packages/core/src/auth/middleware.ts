@@ -6,6 +6,12 @@ import type { Runtime } from '../providers/types'
 import type { Auth } from './auth'
 import { recordEmailActivity } from './email-activity'
 
+// The API and core have distinct Hono installations in the public lockfile.
+// Check exceptions created by this module using its own class, not a duck-typed object.
+export function isCoreAuthHttpException(error: unknown): error is HTTPException {
+  return error instanceof HTTPException
+}
+
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export interface ApiKeyPermissions {
