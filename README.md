@@ -1,6 +1,8 @@
 # Weavz: self-hosted MCP server and API integration platform
 
 [![Weavz core checks](https://github.com/weavz/weavz-oss/actions/workflows/core-checks.yml/badge.svg?branch=main)](https://github.com/weavz/weavz-oss/actions/workflows/core-checks.yml)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-weavz-weavz-oss-985b2a8b/badge.svg)](https://www.tensorblock.co/mcp/servers/github-weavz-weavz-oss-985b2a8b)
+
 
 **Weavz is an open-source, self-hosted MCP server and API integration platform for AI agents and applications.** Connect services in a workspace, choose the tools each MCP client can use, and require human approval for selected actions. The same integrations are available through a REST API and the TypeScript and Python SDKs.
 
