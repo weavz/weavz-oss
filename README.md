@@ -1,8 +1,10 @@
 # Weavz: self-hosted MCP server and API integration platform
 
+[![Weavz core checks](https://github.com/weavz/weavz-oss/actions/workflows/core-checks.yml/badge.svg?branch=main)](https://github.com/weavz/weavz-oss/actions/workflows/core-checks.yml)
+
 **Weavz is an open-source, self-hosted MCP server and API integration platform for AI agents and applications.** Connect services in a workspace, choose the tools each MCP client can use, and require human approval for selected actions. The same integrations are available through a REST API and the TypeScript and Python SDKs.
 
-[Docker quickstart](#self-host-weavz-with-docker-compose) · [MCP client setup](#connect-an-mcp-client) · [Human approvals](docs/mcp-tool-approvals.md) · [REST API](api/openapi.yaml) · [Deployment](DEPLOYMENT.md)
+[Docker quickstart](#self-host-weavz-with-docker-compose) · [MCP client setup](#connect-an-mcp-client) · [Human approvals](docs/mcp-tool-approvals.md) · [REST API](api/openapi.yaml) · [Deployment](DEPLOYMENT.md) · [Glama listing](https://glama.ai/mcp/servers/weavz/weavz-oss)
 
 ![Weavz architecture: MCP clients or REST and SDK callers connect through a workspace to enabled integration actions or built-in Storage. Operators can require human approval on selected actions.](docs/assets/weavz-mcp-architecture.png)
 
@@ -43,7 +45,8 @@ test ! -e .env && (
 docker compose config --quiet
 docker compose up -d --build
 docker compose ps -a
-curl --fail --show-error http://127.0.0.1:3000/health
+# The first start may still be initializing the database and storage.
+curl --fail --show-error --retry 45 --retry-delay 2 --retry-connrefused http://127.0.0.1:3000/health
 ```
 
 Wait until the migration and storage-init jobs exit successfully and Weavz reports healthy. Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Sign up on the local dashboard. For local email/password signup, find the verification URL in `docker compose logs weavz`. Do not share logs containing these links.
@@ -58,6 +61,12 @@ Only the Weavz port binds to host loopback. Keep `.env`, `SERVICE_KEY`, verifica
 4. In your client, list tools, write a small test file with the enabled Storage tool, and read the same file back.
 
 This quickstart validates local MCP connectivity. It does not require signing in to a third-party integration or enabling code execution. For automated verification including a queued webhook callback, see [verify the core workflow](DEPLOYMENT.md#verify-the-core-workflow).
+
+### Try an approval round trip
+
+After the Storage read/write test, configure a policy that requires approval for the enabled file-write action. Request a write using a new test file. If the call returns `approval_required`, it has not executed. Review the request privately, then retry the same call with the same inputs and supplied idempotency key (when present). Read the file back to confirm the approved write. For a second test, decline the request and verify the new file was not created. See [human approval for MCP tools](docs/mcp-tool-approvals.md).
+
+Using a disposable local workspace and synthetic data is enough to explore the permission and approval flow; you do not need a third-party account. If you run into a setup problem, [open an issue](https://github.com/weavz/weavz-oss/issues) with your platform, Compose version and a minimal reproduction, excluding credentials, verification URLs and approval tokens.
 
 ### Troubleshoot the first start
 
